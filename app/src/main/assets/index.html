@@ -1,0 +1,2086 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0B1411">
+<title>OPTIMUS PRIME</title>
+
+<style>
+:root {
+  /* PALETA PERCIA IPTV — cambia estos valores para personalizar el tema */
+  --bg:#0B1411;       /* Fondo general */
+  --panel:#14251D;    /* Paneles y tarjetas */
+  --gold:#27A36A;     /* Color principal: botones y acentos */
+  --text:#f5f2eb;     /* Texto principal */
+  --line:#2D493B;     /* Bordes y separadores */
+}
+
+* {
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+}
+
+body {
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+  min-height:100vh;
+}
+
+header {
+  background:rgba(10, 25, 18, 0.97);
+  padding:11px 17px;
+  border-bottom:1px solid var(--line);
+  position:fixed;
+  top:0;
+  left:0;
+  right:0;
+  height:52px;
+  display:flex;
+  align-items:center;
+  z-index:100;
+  transform:translateZ(0);
+  will-change:transform;
+}
+
+.logo {
+  font-size:22px;
+  font-weight:800;
+  letter-spacing:2px;
+}
+
+.logo span {
+  color:var(--gold);
+}
+
+.container {
+  width:100%;
+  max-width:850px;
+  margin:auto;
+  padding:7px;
+}
+
+.card {
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:9px;
+  margin-bottom:8px;
+}
+
+label {
+  display:block;
+  color:#D6E5DC;
+  font-size:12px;
+  margin:6px 0 4px;
+}
+
+label[for="profileName"],
+label[for="server"],
+label[for="username"],
+label[for="password"] {
+  display:none;
+}
+
+input,textarea {
+  width:100%;
+  background:#0B1411;
+  color:white;
+  border:1px solid #2D493B;
+  border-radius:7px;
+  padding:9px;
+  font-size:13px;
+  outline:none;
+}
+
+input:focus,textarea:focus {
+  border-color:var(--gold);
+}
+
+#profileName,
+#server,
+#username {
+  margin-top:5px;
+}
+
+textarea {
+  height:43px;
+  min-height:43px;
+  resize:vertical;
+}
+
+button {
+  border:0;
+  border-radius:7px;
+  padding:9px;
+  background:var(--gold);
+  color:#07150E;
+  font-size:11px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+button:disabled {
+  opacity:.55;
+}
+
+.full {
+  width:100%;
+  margin-top:6px;
+}
+
+.secondary {
+  background:#1D4936;
+  color:#eee;
+  border:1px solid #365846;
+}
+
+.danger {
+  background:#382020;
+  color:#ffbcbc;
+}
+
+.divider {
+  height:1px;
+  background:#2D493B;
+  margin:8px 0;
+}
+
+.message {
+  display:none;
+  margin-top:8px;
+  padding:9px;
+  border-radius:8px;
+  font-size:12px;
+  line-height:1.4;
+  overflow-wrap:anywhere;
+}
+
+.message.show {
+  display:block;
+}
+
+.message.error {
+  background:#351d1d;
+  color:#ffb4b4;
+}
+
+.message.success {
+  background:#1c3024;
+  color:#b9edc8;
+}
+
+.message.info {
+  background:#183327;
+  color:#B8E6C9;
+}
+
+.profile {
+  background:#0B1411;
+  border:1px solid #2D493B;
+  border-radius:9px;
+  padding:8px;
+  margin-top:6px;
+}
+
+.profile-name {
+  font-size:13px;
+  font-weight:bold;
+  overflow-wrap:anywhere;
+}
+
+.profile-actions {
+  display:flex;
+  gap:5px;
+  margin-top:7px;
+}
+
+.profile-actions button {
+  flex:1;
+  padding:8px 2px;
+  font-size:9px;
+}
+
+.empty {
+  color:#888;
+  text-align:center;
+  padding:8px 3px;
+  font-size:12px;
+}
+
+#catalogScreen {
+  display:none;
+}
+
+.catalog-header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin:8px 0 12px;
+}
+
+.catalog-header h2 {
+  font-size:19px;
+}
+
+.catalog-count {
+  color:var(--gold);
+  font-size:12px;
+}
+
+.category-list {
+  display:flex;
+  gap:7px;
+  overflow-x:auto;
+  padding:10px 0;
+}
+
+.category-chip {
+  white-space:nowrap;
+  background:#1D4936;
+  color:#D6E5DC;
+  border:1px solid #365846;
+  border-radius:20px;
+  padding:9px 13px;
+  margin:0;
+  font-size:11px;
+}
+
+.category-chip.active {
+  background:var(--gold);
+  color:#07150E;
+}
+
+.movie-grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:9px;
+}
+
+.movie-card {
+  background:#14251D;
+  border:1px solid #2D493B;
+  border-radius:8px;
+  overflow:hidden;
+  cursor:pointer;
+}
+
+.poster,.poster-placeholder {
+  width:100%;
+  aspect-ratio:2/3;
+  object-fit:cover;
+  background:#1A3025;
+}
+
+.poster-placeholder {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:var(--gold);
+  font-size:25px;
+}
+
+.movie-name {
+  padding:8px;
+  font-size:11px;
+  line-height:1.35;
+  overflow-wrap:anywhere;
+}
+
+.movie-detail {
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:30;
+  background:rgba(0,0,0,.9);
+  padding:15px;
+  overflow:auto;
+  align-items:center;
+  justify-content:center;
+}
+
+.detail-box {
+  width:100%;
+  max-width:400px;
+  background:#1b1b1b;
+  border:1px solid #2D684B;
+  border-radius:12px;
+  padding:15px;
+}
+
+.detail-box img {
+  display:block;
+  width:120px;
+  max-height:180px;
+  object-fit:cover;
+  margin:0 auto 12px;
+}
+
+.detail-box h3 {
+  text-align:center;
+  margin-bottom:10px;
+}
+
+.detail-box p {
+  color:#aaa;
+  font-size:12px;
+  line-height:1.5;
+}
+
+@media(max-width:360px) {
+  .movie-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}
+
+@media(min-width:650px) {
+  .movie-grid {
+    grid-template-columns:repeat(5,minmax(0,1fr));
+  }
+}
+
+/* Reproductor exclusivo de Películas */
+#moviePlayerScreen {
+  display:none;
+  position:fixed;
+  inset:0;
+  width:100vw;
+  height:100vh;
+  height:100dvh;
+  z-index:9999;
+  background:#000;
+  color:#fff;
+  overflow:hidden;
+}
+#moviePlayerScreen.active { display:flex; }
+#movieVideo {
+  width:100%;
+  height:100%;
+  background:#000;
+  object-fit:contain;
+}
+#moviePlayerScreen:fullscreen {
+  width:100%;
+  height:100%;
+  background:#000;
+}
+#moviePlayerScreen:-webkit-full-screen {
+  width:100%;
+  height:100%;
+  background:#000;
+}
+.player-topbar {
+  opacity:1;
+  transition:opacity .25s ease;
+  position:absolute;
+  top:0;
+  left:0;
+  right:0;
+  z-index:2;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:calc(env(safe-area-inset-top) + 12px) 14px 12px;
+  background:linear-gradient(#000b,transparent);
+  pointer-events:none;
+}
+.player-topbar button { pointer-events:auto; }
+#moviePlayerScreen.controls-hidden .player-topbar { opacity:0; pointer-events:none; }
+#moviePlayerScreen.controls-hidden .player-topbar button { pointer-events:none; }
+.player-title {
+  max-width:75%;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  color:#fff;
+  font-size:14px;
+  font-weight:bold;
+  text-shadow:0 1px 4px #000;
+}
+#closeMoviePlayer {
+  width:40px;
+  height:40px;
+  border-radius:50%;
+  padding:0;
+  background:#242424dd;
+  border:1px solid #ffffff40;
+  color:#fff;
+  font-size:25px;
+}
+#moviePlayerMessage {
+  position:absolute;
+  left:12px;
+  right:12px;
+  bottom:calc(env(safe-area-inset-bottom) + 70px);
+  z-index:3;
+  color:#fff;
+  background:#261b1bdf;
+  border:1px solid #754444;
+  border-radius:8px;
+  padding:10px;
+  font-size:12px;
+  display:none;
+}
+#moviePlayerMessage.show { display:block; }
+
+
+/* TV EN VIVO: estilos aislados; no alteran el catálogo de Películas */
+#liveScreen .movie-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.live-channel-card { background:#14251D;border:1px solid #2D493B;border-radius:8px;overflow:hidden;min-width:0;cursor:pointer;text-align:center;padding:8px;color:#f5f2eb; }
+.live-channel-logo { width:100%;height:76px;object-fit:contain;background:#0B1411;border-radius:5px;padding:7px; }
+.live-channel-placeholder { height:76px;display:grid;place-items:center;background:#0B1411;color:#27A36A;font-size:25px;border-radius:5px; }
+.live-channel-name { display:block;font-size:11px;line-height:1.3;margin-top:7px;overflow-wrap:anywhere; }
+#livePlayerScreen { display:none;position:fixed;inset:0;background:#000;z-index:10000;align-items:center;justify-content:center; }
+#livePlayerScreen.active { display:flex; }
+#liveVideo { width:100%;height:100%;object-fit:contain;background:#000; }
+.live-player-topbar { position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 12px) 15px 12px;background:linear-gradient(#000c,transparent);transition:opacity .25s; }
+.live-player-topbar.hidden { opacity:0;pointer-events:none; }
+#livePlayerTitle { color:white;font-size:14px;font-weight:bold;text-shadow:0 1px 4px #000; }
+/* Botón de regreso permanente: no se oculta con los controles del reproductor */
+#backLivePlayer {
+  position:absolute;
+  z-index:10002;
+  top:calc(env(safe-area-inset-top) + 12px);
+  left:14px;
+  width:44px;
+  height:44px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:50%;
+  border:1px solid #ffffff66;
+  background:#171717e8;
+  color:#fff;
+  font-size:29px;
+  line-height:1;
+  padding:0;
+  box-shadow:0 2px 10px #0008;
+  opacity:1;
+  visibility:visible;
+  transition:opacity .2s ease, visibility .2s ease;
+}
+#backLivePlayer.hidden {
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+}
+#livePlayerTopbar { padding-left:70px; }
+
+#closeLivePlayer { width:40px;height:40px;border-radius:50%;background:#242424dd;border:1px solid #ffffff40;color:white;font-size:25px; }
+#livePlayerMessage { position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 65px);display:none;background:#261b1bdf;color:#fff;padding:10px;border-radius:8px;font-size:12px; }
+#livePlayerMessage.show { display:block; }
+@media(min-width:600px){#liveScreen .movie-grid{grid-template-columns:repeat(4,minmax(0,1fr));}.live-channel-logo,.live-channel-placeholder{height:100px;}}
+
+
+
+/* SERIES: tarjetas compactas y navegación propia */
+#seriesScreen .movie-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+
+/* SERIES: cinco posters en horizontal; dos en vertical */
+@media (orientation: landscape) and (min-width: 600px) {
+  #seriesScreen .movie-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+@media (orientation: portrait) {
+  #seriesScreen .movie-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+#seriesScreen .movie-card { min-width:0; }
+#seriesScreen .series-poster { display:block; width:100%; aspect-ratio:2/3; object-fit:cover; background:#1A3025; }
+#seriesScreen .series-name { padding:8px; font-size:13px; line-height:1.3; overflow-wrap:anywhere; min-height:48px; }
+#seriesScreen .series-meta { padding:0 8px 8px; color:#27A36A; font-size:11px; }
+#seriesScreen .series-detail-panel { margin:10px 0; padding:12px; background:#1b1b1b; border:1px solid #365846; border-radius:10px; }
+#seriesScreen .series-season-row { display:flex; gap:8px; overflow-x:auto; padding:8px 0; }
+#seriesScreen .series-season-row button { flex:0 0 auto; }
+#seriesScreen .series-episode { display:flex; gap:10px; align-items:center; padding:10px 0; border-bottom:1px solid #333; }
+#seriesScreen .series-episode-info { flex:1; min-width:0; }
+#seriesScreen .series-episode-info strong { display:block; font-size:13px; }
+#seriesScreen .series-episode-info small { color:#aaa; }
+#seriesPlayer { display:none; position:fixed; inset:0; z-index:10010; background:#000; color:white; }
+#seriesPlayer.active { display:flex; align-items:center; justify-content:center; }
+#seriesPlayer video { width:100%; height:100%; object-fit:contain; background:#000; }
+#seriesPlayerClose { position:absolute; z-index:5; top:calc(env(safe-area-inset-top) + 12px); left:12px; border-radius:50%; width:52px; height:52px; background:#1A3025d; color:white; border:1px solid #777; font-size:30px; opacity:1; transition:opacity .2s ease; }
+#seriesPlayerTitle { position:absolute; z-index:5; top:calc(env(safe-area-inset-top) + 20px); left:76px; right:12px; color:#fff; font-size:clamp(16px,3vw,28px); font-weight:bold; text-shadow:0 1px 4px #000; opacity:1; transition:opacity .2s ease; pointer-events:none; }
+#seriesPlayer.series-ui-hidden #seriesPlayerClose,
+#seriesPlayer.series-ui-hidden #seriesPlayerTitle { opacity:0; pointer-events:none; }
+
+
+.favorite-card-wrap{position:relative;min-width:0}
+.favorite-toggle{position:absolute;top:7px;right:7px;z-index:3;width:34px;height:34px;padding:0;border-radius:50%;background:#111d;color:#fff;border:1px solid #ffffff55;font-size:18px;line-height:1}
+.favorite-toggle.is-favorite{color:#e7b9b9;background:#261313;border-color:#b86b6b}
+#favoritesScreen .favorite-card-wrap{cursor:pointer}
+
+/* FONDO DE VIDEO PERSONALIZABLE: coloca fondo.mp4 en app/src/main/assets/ */
+body {
+  background: transparent;
+  position: relative;
+  isolation: isolate;
+}
+#perciaBackgroundVideo {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -1;
+  pointer-events: none;
+}
+header { background: rgba(10, 25, 18, .78); }
+.card { background: rgba(20, 37, 29, .78); }
+
+
+/* Botones de navegación en una sola fila sin alterar lógica ni estilos existentes */
+#catalogNavButtons.nav-buttons-row {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  margin-top: 6px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+#catalogNavButtons.nav-buttons-row::-webkit-scrollbar {
+  display: none;
+}
+#catalogNavButtons .nav-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  margin-top: 0;
+  padding: 8px 6px;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+
+/* Soporte Android TV / control remoto (D-Pad) sin alterar estilos existentes */
+@media (hover: none) and (pointer: coarse), (min-width: 960px) {
+  body { font-size: 15px; }
+}
+button:focus,
+button:focus-visible,
+[tabindex]:focus,
+[tabindex]:focus-visible,
+input:focus,
+input:focus-visible,
+select:focus,
+select:focus-visible,
+.movie-card:focus,
+.movie-card:focus-visible,
+.live-channel-card:focus,
+.live-channel-card:focus-visible,
+.category-chip:focus,
+.category-chip:focus-visible,
+.profile:focus,
+.profile:focus-visible {
+  outline: 3px solid var(--gold, #25d366);
+  outline-offset: 2px;
+  transform: scale(1.02);
+  z-index: 5;
+}
+
+
+/* Pantalla completa real para todo el programa en Android TV y WebView */
+html, body {
+  width: 100vw;
+  min-width: 100vw;
+  max-width: 100vw;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+}
+.container {
+  max-width: none !important;
+  width: 100% !important;
+  padding-top: 106px !important;
+  padding-left: 16px !important;
+  padding-right: 16px !important;
+}
+#catalogScreen,
+#favoritesScreen,
+#liveScreen,
+#seriesScreen {
+  max-width: none !important;
+  width: 100% !important;
+}
+#profilesList,
+.movie-grid,
+.category-list {
+  width: 100%;
+}
+
+
+
+/* Activación por código único de dispositivo (estilo ActivationScreen + Supabase) */
+#supabaseActivationOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  background: #090B10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+#supabaseActivationOverlay.is-unlocked {
+  display: none;
+}
+.supa-box {
+  width: 100%;
+  max-width: 560px;
+  background: #171B23;
+  border-radius: 12px;
+  padding: 36px 34px;
+  color: #FFFFFF;
+  text-align: center;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65);
+}
+.supa-icon {
+  font-size: 46px;
+  color: #FFD600;
+  line-height: 1;
+  margin-bottom: 14px;
+}
+.supa-box h2 {
+  margin: 0 0 10px;
+  font-size: 26px;
+  font-weight: 800;
+  color: #FFFFFF;
+}
+.supa-box p {
+  margin: 0 auto 18px;
+  max-width: 440px;
+  font-size: 15px;
+  color: rgba(255, 255, 255, 0.76);
+  line-height: 1.4;
+}
+.supa-code-box {
+  width: 100%;
+  padding: 18px 16px;
+  border-radius: 12px;
+  border: 2px solid #FFFFFF;
+  background: #090B10;
+  color: #FFFFFF;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: 4px;
+  user-select: all;
+  margin-bottom: 14px;
+}
+#supaStatus {
+  margin: 8px 0 18px;
+  font-size: 15px;
+  min-height: 22px;
+  color: #ff6b6b;
+}
+#supaActivateBtn {
+  width: 100%;
+  height: 52px;
+  border-radius: 28px;
+  background: #090B10;
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+}
+#supaActivateBtn:focus-visible {
+  outline: 3px solid #FFD600;
+  outline-offset: 2px;
+}
+
+
+/* Barra fija superior de navegación y ocultamiento de scrollbar horizontal */
+.category-list,
+.nav-buttons-row,
+.series-season-row {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.category-list::-webkit-scrollbar,
+.nav-buttons-row::-webkit-scrollbar,
+.series-season-row::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+#globalFixedNav {
+  position: fixed;
+  top: 52px;
+  left: 0;
+  right: 0;
+  z-index: 99;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  padding: 6px 16px;
+  background: rgba(11, 20, 17, 0.97);
+  border-bottom: 1px solid var(--line);
+  transform: translateZ(0);
+  will-change:transform;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+#globalFixedNav::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+#globalFixedNav .nav-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  margin-top: 0;
+  padding: 8px 6px;
+  font-size: 10px;
+  white-space: nowrap;
+}
+#globalFixedNav .nav-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  margin-top: 0;
+  padding: 9px 6px;
+  font-size: 10px;
+  white-space: nowrap;
+  transition: transform 0.14s ease, background-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+}
+#globalFixedNav .nav-btn.is-active {
+  background: var(--gold);
+  color: #07150E;
+  border-color: #9ef0c4;
+  box-shadow: 0 0 0 2px rgba(39, 163, 106, 0.45);
+  transform: translateY(-1px);
+}
+#globalFixedNav .nav-btn:focus,
+#globalFixedNav .nav-btn:focus-visible,
+#globalFixedNav .nav-btn.is-focused {
+  outline: 3px solid #FFD600;
+  outline-offset: 2px;
+  background: #2bd484;
+  color: #06130d;
+  border-color: #FFD600;
+  transform: scale(1.04);
+  z-index: 12;
+}
+#catalogNavButtons {
+  display: none !important;
+}
+
+
+section[id$="Screen"] {
+  scroll-margin-top: 108px;
+}
+
+
+#globalFixedNav .nav-btn {
+  touch-action: manipulation;
+  transition: background-color 0.06s linear, color 0.06s linear, border-color 0.06s linear !important;
+}
+#globalFixedNav .nav-btn:active,
+#globalFixedNav .nav-btn.is-pressing {
+  transform: scale(0.97);
+  background: #36e896;
+  color: #05110b;
+}
+.movie-grid {
+  content-visibility: auto;
+  contain-intrinsic-size: 600px;
+}
+
+
+.category-list {
+  position: sticky;
+  top: 100px;
+  z-index: 95;
+  background: rgba(11, 20, 17, 0.97);
+  padding: 8px 4px;
+  margin: 4px -4px 8px;
+  border-bottom: 1px solid var(--line);
+  transform: translateZ(0);
+}
+#categoryList,
+#liveCategoryList,
+#seriesCategoryList,
+#favoritesFilters {
+  position: sticky;
+  top: 100px;
+  z-index: 95;
+  background: rgba(11, 20, 17, 0.97);
+}
+.movie-grid {
+  scroll-margin-top: 156px;
+}
+
+
+.section-sticky-header {
+  position: sticky;
+  top: 98px;
+  z-index: 95;
+  background: rgba(11, 20, 17, 0.97);
+  backdrop-filter: blur(6px);
+  padding: 6px 8px 8px;
+  margin: 0 -8px 10px;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0 0 10px 10px;
+  transform: translateZ(0);
+}
+.section-sticky-header .catalog-header {
+  margin: 0 0 6px;
+}
+.section-sticky-header .category-list {
+  position: static;
+  top: auto;
+  z-index: auto;
+  background: transparent;
+  padding: 6px 0 2px;
+  margin: 4px 0 0;
+  border-bottom: 0;
+  transform: none;
+}
+.movie-grid {
+  scroll-margin-top: 230px;
+}
+
+
+/* Fix definitivo: bloque de sección fijo bajo #globalFixedNav sin perderse al hacer scroll */
+.section-sticky-header {
+  position: fixed !important;
+  top: 96px !important;
+  left: 16px !important;
+  right: 16px !important;
+  z-index: 96 !important;
+  background: rgba(11, 20, 17, 0.98) !important;
+  backdrop-filter: blur(8px);
+  padding: 6px 10px 8px !important;
+  margin: 0 !important;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  transform: translateZ(0);
+}
+#connectionScreen ~ .section-sticky-header,
+section[style*="display: none"] .section-sticky-header,
+section[style*="display:none"] .section-sticky-header {
+  display: none !important;
+}
+#catalogScreen,
+#liveScreen,
+#seriesScreen {
+  padding-top: 132px;
+}
+#catalogScreen .message,
+#liveScreen .message,
+#seriesScreen .message {
+  margin-top: 6px;
+}
+.category-list {
+  position: static !important;
+  top: auto !important;
+  background: transparent !important;
+  border-bottom: 0 !important;
+  padding: 6px 0 2px !important;
+  margin: 4px 0 0 !important;
+}
+.movie-grid {
+  content-visibility: visible !important;
+  scroll-margin-top: 245px !important;
+}
+
+
+#connectionScreen .section-sticky-header,
+#favoritesScreen .section-sticky-header,
+#catalogScreen[style*="display: none"] .section-sticky-header,
+#catalogScreen[style*="display:none"] .section-sticky-header,
+#liveScreen[style*="display: none"] .section-sticky-header,
+#liveScreen[style*="display:none"] .section-sticky-header,
+#seriesScreen[style*="display: none"] .section-sticky-header,
+#seriesScreen[style*="display:none"] .section-sticky-header {
+  display: none !important;
+}
+
+
+/* Borde amarillo limpio y unico para foco y seleccion */
+#globalFixedNav .nav-btn.is-active:not(:focus):not(:focus-visible):not(.is-focused) {
+  outline: none !important;
+  box-shadow: 0 0 0 2px rgba(39, 163, 106, 0.45) !important;
+  border-color: #9ef0c4 !important;
+}
+#globalFixedNav .nav-btn:focus,
+#globalFixedNav .nav-btn:focus-visible,
+#globalFixedNav .nav-btn.is-focused {
+  outline: none !important;
+  border-color: #FFD600 !important;
+  box-shadow: 0 0 0 3px #FFD600 !important;
+}
+.movie-card:focus,
+.movie-card:focus-visible,
+.series-card:focus,
+.series-card:focus-visible,
+.media-card:focus,
+.media-card:focus-visible,
+.live-channel-card:focus,
+.live-channel-card:focus-visible,
+.category-chip:focus,
+.category-chip:focus-visible,
+.category-pill:focus,
+.category-pill:focus-visible,
+.profile:focus,
+.profile:focus-visible,
+#supaActivateBtn:focus,
+#supaActivateBtn:focus-visible {
+  outline: none !important;
+  border-color: #FFD600 !important;
+  box-shadow: 0 0 0 3px #FFD600 !important;
+}
+
+</style>
+  <link rel="stylesheet" href="css/movies.css">
+  <link rel="stylesheet" href="css/live.css">
+  <link rel="stylesheet" href="css/series.css">
+  <link rel="stylesheet" href="css/favorites.css">
+</head>
+
+<body>
+
+<video id="perciaBackgroundVideo" autoplay muted loop playsinline preload="auto" aria-hidden="true">
+  <source src="fondo.mp4" type="video/mp4">
+</video>
+
+<header>
+  <div class="logo">OPTIMUS <span>IPTV</span></div>
+</header>
+<nav id="globalFixedNav" role="tablist" aria-label="Navegación principal">
+  <button class="secondary nav-btn" id="navServersButton" type="button" role="tab" tabindex="0" aria-selected="false">🖥️ SERVIDORES</button>
+  <button class="secondary nav-btn" id="navMoviesButton" type="button" role="tab" tabindex="0" aria-selected="false">🎞️ PELÍCULAS</button>
+  <button class="secondary nav-btn" id="navLiveButton" type="button" role="tab" tabindex="0" aria-selected="false">📺 TV EN VIVO</button>
+  <button class="secondary nav-btn" id="navSeriesButton" type="button" role="tab" tabindex="0" aria-selected="false">🎬 SERIES</button>
+  <button class="secondary nav-btn" id="navFavoritesButton" type="button" role="tab" tabindex="0" aria-selected="false">♥ FAVORITOS</button>
+</nav>
+
+<main class="container">
+
+<section id="connectionScreen">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+      <div>
+        <div style="font-size:16px;font-weight:800;">Servidores disponibles (Supabase)</div>
+        <div style="font-size:12px;color:#b7cfc2;">Selecciona 1 servidor para conectar y abrir el catálogo.</div>
+      </div>
+      <button type="button" class="secondary" id="refreshServersButton">🔄 ACTUALIZAR LISTA</button>
+    </div>
+    <div id="connectionMessage" class="message"></div>
+    <div id="profilesList"></div>
+  </div>
+</section>
+
+<section id="catalogScreen">
+
+  <div class="nav-buttons-row" id="catalogNavButtons">
+    <button class="secondary nav-btn" id="backButton" type="button">← VOLVER</button>
+    <button class="nav-btn" id="openMoviesButton" type="button">🎞️ PELÍCULAS</button>
+    <button class="secondary nav-btn" id="openLiveButton" type="button">📺 TV EN VIVO</button>
+    <button class="secondary nav-btn" id="openSeriesButton" type="button">🎬 SERIES</button>
+    <button class="secondary nav-btn" id="openFavoritesButton" type="button">♥ FAVORITOS</button>
+  </div>
+
+  <div class="section-sticky-header" id="catalogStickyHeader">
+    <div class="catalog-header">
+      <h2>Películas</h2>
+      <span class="catalog-count" id="movieCount">0 películas</span>
+    </div>
+    <input id="movieSearch" placeholder="Buscar película...">
+    <div class="category-list" id="categoryList"></div>
+  </div>
+
+  <div id="catalogMessage" class="message"></div>
+
+  <div class="movie-grid" id="movieGrid"></div>
+
+  <button class="secondary full" id="loadMoreButton" style="display:none">
+    CARGAR MÁS
+  </button>
+
+</section>
+
+<section id="favoritesScreen" style="display:none">
+  <button class="secondary full" id="favoritesBackButton">← VOLVER AL CATÁLOGO</button>
+  <div class="catalog-header"><h2>FAVORITOS</h2><span class="catalog-count" id="favoritesCount">0 elementos</span></div>
+  <div class="category-list" id="favoritesFilters">
+    <button class="category-chip active" data-fav-filter="all">Todos</button>
+    <button class="category-chip" data-fav-filter="movie">Películas</button>
+    <button class="category-chip" data-fav-filter="series">Series</button>
+    <button class="category-chip" data-fav-filter="live">TV en vivo</button>
+  </div>
+  <div class="movie-grid" id="favoritesGrid"></div>
+  <div id="favoritesEmpty" class="empty" style="display:none">Todavía no tienes favoritos. Pulsa ♥ en una película, serie o canal.</div>
+</section>
+
+<section id="liveScreen" style="display:none">
+  <button class="secondary full" id="liveBackButton">← VOLVER A PELÍCULAS</button>
+  <div class="section-sticky-header" id="liveStickyHeader">
+    <div class="catalog-header">
+      <h2>TV EN VIVO</h2>
+      <span class="catalog-count" id="liveCount">0 canales</span>
+    </div>
+    <input id="liveSearch" placeholder="Buscar canal..." autocomplete="off">
+    <div class="category-list" id="liveCategoryList"></div>
+  </div>
+  <div id="liveMessage" class="message"></div>
+  <div class="movie-grid" id="liveGrid"></div>
+</section>
+
+<!-- MÓDULO SERIES: independiente de Películas y TV EN VIVO -->
+<section id="seriesScreen" style="display:none">
+  <button class="secondary full" id="seriesBackButton">← VOLVER A PELÍCULAS</button>
+  <div class="section-sticky-header" id="seriesStickyHeader">
+    <div class="catalog-header">
+      <h2>SERIES</h2>
+      <span class="catalog-count" id="seriesCount">0 series</span>
+    </div>
+    <input id="seriesSearch" placeholder="Buscar serie..." autocomplete="off">
+    <div class="category-list" id="seriesCategoryList"></div>
+  </div>
+  <div id="seriesMessage" class="message"></div>
+  <div class="movie-grid" id="seriesGrid"></div>
+  <button class="secondary full" id="seriesLoadMoreButton" style="display:none">CARGAR MÁS</button>
+  <div id="seriesDetail" style="display:none">
+    <button class="secondary full" id="seriesDetailBack">← VOLVER A SERIES</button>
+    <div id="seriesDetailContent" class="series-detail-panel"></div>
+    <div id="seriesSeasonButtons" class="series-season-row"></div>
+    <div id="seriesEpisodes"></div>
+  </div>
+</section>
+</main>
+
+<div id="seriesPlayer" aria-label="Reproductor de episodios">
+  <video id="seriesVideo" controls playsinline webkit-playsinline preload="metadata"></video>
+  <button id="seriesPlayerClose" type="button">←</button>
+  <div id="seriesPlayerTitle"></div>
+</div>
+
+<div id="livePlayerScreen" aria-label="Reproductor de TV en vivo">
+  <video id="liveVideo" controls playsinline webkit-playsinline preload="metadata"></video>
+  <button id="backLivePlayer" type="button" aria-label="Volver a canales">←</button>
+  <div class="live-player-topbar" id="livePlayerTopbar">
+    <div id="livePlayerTitle">TV EN VIVO</div>
+    <button id="closeLivePlayer" type="button" aria-label="Cerrar reproductor">×</button>
+  </div>
+  <div id="livePlayerMessage"></div>
+</div>
+
+<div class="movie-detail" id="movieDetail">
+  <div class="detail-box">
+    <img id="detailPoster" src="" alt="">
+    <h3 id="detailTitle"></h3>
+    <p id="detailDescription"></p>
+    <button class="full" id="prepareMovieButton">REPRODUCIR</button>
+    <button class="secondary full" id="closeDetail">CERRAR</button>
+  </div>
+</div>
+
+
+<div id="moviePlayerScreen" aria-label="Reproductor de películas">
+  <video id="movieVideo" controls playsinline webkit-playsinline preload="metadata"></video>
+  <div class="player-topbar">
+    <div id="moviePlayerTitle" class="player-title">PERCIA IPTV</div>
+    <button id="closeMoviePlayer" type="button" aria-label="Cerrar reproductor">×</button>
+  </div>
+  <div id="moviePlayerMessage"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+
+<script>
+const STORAGE_KEY = 'percia_iptv_profiles_v1';
+const LAST_SERVER_KEY = 'optimus_last_server_v1';
+
+function saveLastServer(profile) {
+  if (!profile) return;
+  try {
+    const payload = {
+      id: profile.id || '',
+      name: profile.name || profile.nombre || '',
+      nombre: profile.nombre || profile.name || '',
+      server: normalizeServer(profile.server || profile.servidor || ''),
+      servidor: normalizeServer(profile.servidor || profile.server || ''),
+      username: String(profile.username || profile.usuario || '').trim(),
+      usuario: String(profile.usuario || profile.username || '').trim(),
+      password: String(profile.password || profile.contrasena || ''),
+      fecha_caducidad_lista: profile.fecha_caducidad_lista || null
+    };
+    localStorage.setItem(LAST_SERVER_KEY, JSON.stringify(payload));
+  } catch (_) {}
+}
+
+function getLastServer() {
+  try {
+    const raw = localStorage.getItem(LAST_SERVER_KEY);
+    if (!raw) return null;
+    const p = JSON.parse(raw);
+    if (!p || !(p.server || p.servidor) || !(p.username || p.usuario) || !(p.password || p.contrasena)) {
+      return null;
+    }
+    return {
+      id: String(p.id || ''),
+      name: p.name || p.nombre || 'Último servidor',
+      nombre: p.nombre || p.name || 'Último servidor',
+      server: normalizeServer(p.server || p.servidor),
+      servidor: normalizeServer(p.servidor || p.server),
+      username: String(p.username || p.usuario).trim(),
+      usuario: String(p.usuario || p.username).trim(),
+      password: String(p.password || p.contrasena),
+      fecha_caducidad_lista: p.fecha_caducidad_lista || null
+    };
+  } catch (_) {
+    return null;
+  }
+}
+
+let autoConnectAttempted = false;
+async function tryAutoConnectLastServer() {
+  if (autoConnectAttempted) return false;
+  const last = getLastServer();
+  if (!last) return false;
+  autoConnectAttempted = true;
+
+  // Match updated credentials from supabaseServers if present
+  const matched = supabaseServers.find(s =>
+    (last.id && String(s.id) === String(last.id)) ||
+    (normalizeServer(s.server) === normalizeServer(last.server) && s.username === last.username)
+  );
+  const target = matched ? { ...matched, fecha_caducidad_lista: matched.fecha_caducidad_lista || last.fecha_caducidad_lista } : last;
+
+  message('connectionMessage', 'Cargando último servidor: ' + (target.nombre || target.server) + '...', 'info');
+  try {
+    const data = await fetchJson(apiUrl(target));
+    if (!data || !data.user_info || Number(data.user_info.auth) !== 1) {
+      throw new Error('No se pudo autenticar el último servidor.');
+    }
+    activeProfile = target;
+    editingId = null;
+    saveLastServer(target);
+    await openCatalog();
+    if (typeof window.setActiveNav === 'function') window.setActiveNav('movies');
+    return true;
+  } catch (_) {
+    message('connectionMessage', 'No se pudo conectar automáticamente al último servidor. Elige uno de la lista.', 'info');
+    return false;
+  }
+}
+const $ = id => document.getElementById(id);
+
+let profiles = [];
+let editingId = null;
+let activeProfile = null;
+let allMovies = [];
+let filteredMovies = [];
+let visibleMovies = Infinity;
+let selectedMovie = null;
+let movieHls = null;
+let currentMovieUrl = '';
+
+function message(id,text,type) {
+  $(id).textContent = text;
+  $(id).className = 'message show ' + type;
+}
+
+function hideMessage(id) {
+  $(id).textContent = '';
+  $(id).className = 'message';
+}
+
+let supabaseServers = [];
+
+function apiUrl(profile, extra = {}) {
+  const base = normalizeServer(profile.server || profile.servidor || '');
+  const url = new URL('/player_api.php', base);
+  url.searchParams.set('username', profile.username || profile.usuario || '');
+  url.searchParams.set('password', profile.password || profile.contrasena || '');
+  Object.entries(extra).forEach(([key, value]) => {
+    if (value !== null && value !== undefined) {
+      url.searchParams.set(key, value);
+    }
+  });
+  return url;
+}
+
+async function fetchJson(url) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 20000);
+  try {
+    const response = await fetch(url.toString(), {
+      method: 'GET',
+      signal: controller.signal
+    });
+    if (!response.ok) {
+      throw new Error('HTTP ' + response.status);
+    }
+    return await response.json();
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+function normalizeServer(value) {
+  return String(value || '').trim().replace(/\/+$/, '');
+}
+
+function formatServerDate(raw) {
+  if (!raw) return '';
+  const d = new Date(raw);
+  if (Number.isNaN(d.getTime())) return String(raw);
+  return d.toLocaleDateString('es-ES', { year: 'numeric', month: '2-digit', day: '2-digit' });
+}
+
+function renderProfiles() {
+  const container = $('profilesList');
+  container.replaceChildren();
+
+  if (!supabaseServers.length) {
+    const empty = document.createElement('div');
+    empty.className = 'empty';
+    empty.textContent = 'No hay servidores cargados desde configuracion_iptv.';
+    container.appendChild(empty);
+    return;
+  }
+
+  supabaseServers.forEach((srv, idx) => {
+    const item = document.createElement('div');
+    item.className = 'profile';
+
+    const title = document.createElement('div');
+    title.className = 'profile-name';
+    const expText = srv.fecha_caducidad_lista ? ' · Caduca: ' + formatServerDate(srv.fecha_caducidad_lista) : '';
+    title.textContent = (srv.nombre || ('Servidor #' + (srv.id ?? (idx + 1)))) + expText;
+
+    const meta = document.createElement('div');
+    meta.style.cssText = 'font-size:11px;color:#a8c5b6;margin-top:3px;overflow-wrap:anywhere;';
+    meta.textContent = `${srv.servidor}  |  Usuario: ${srv.usuario}`;
+
+    const actions = document.createElement('div');
+    actions.className = 'profile-actions';
+
+    const selectBtn = document.createElement('button');
+    selectBtn.type = 'button';
+    selectBtn.textContent = '▶ USAR ESTE SERVIDOR';
+    selectBtn.addEventListener('click', () => connectSavedProfile(srv));
+
+    actions.append(selectBtn);
+    item.append(title, meta, actions);
+    container.appendChild(item);
+  });
+}
+
+async function loadProfiles() {
+  const cfg = window.SUPABASE_ACTIVATION_CONFIG || {};
+  if (!cfg.url || !cfg.anonKey) {
+    message('connectionMessage', 'Falta configurar Supabase en index.html.', 'error');
+    renderProfiles();
+    return;
+  }
+
+  message('connectionMessage', 'Cargando servidores desde Supabase...', 'info');
+
+  try {
+    const base = String(cfg.url).replace(/\/+$/, '');
+    const table = encodeURIComponent(cfg.serversTable || 'configuracion_iptv');
+    const url = `${base}/rest/v1/${table}?select=id,servidor,usuario,contrasena,fecha_caducidad_lista&order=id.asc`;
+
+    const res = await fetch(url, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': cfg.anonKey,
+        'Authorization': 'Bearer ' + cfg.anonKey
+      }
+    });
+
+    if (!res.ok) {
+      throw new Error('HTTP ' + res.status);
+    }
+
+    const rows = await res.json();
+    if (!Array.isArray(rows)) {
+      throw new Error('Respuesta no válida de configuracion_iptv.');
+    }
+
+    supabaseServers = rows
+      .filter(r => r && r.servidor && r.usuario && r.contrasena)
+      .map((r, i) => ({
+        id: String(r.id ?? i),
+        name: `Servidor ${r.id ?? (i + 1)}`,
+        nombre: `Servidor ${r.id ?? (i + 1)}`,
+        server: normalizeServer(r.servidor),
+        servidor: normalizeServer(r.servidor),
+        username: String(r.usuario).trim(),
+        usuario: String(r.usuario).trim(),
+        password: String(r.contrasena),
+        fecha_caducidad_lista: r.fecha_caducidad_lista || null
+      }));
+
+    renderProfiles();
+    message(
+      'connectionMessage',
+      supabaseServers.length ? `Se cargaron ${supabaseServers.length} servidores.` : 'La tabla configuracion_iptv está vacía.',
+      supabaseServers.length ? 'success' : 'info'
+    );
+    if (!activeProfile && !autoConnectAttempted) {
+      await tryAutoConnectLastServer();
+    }
+  } catch (err) {
+    supabaseServers = [];
+    renderProfiles();
+    message('connectionMessage', 'Error al cargar servidores de Supabase: ' + err.message, 'error');
+  }
+}
+
+async function connectProfile(profile) {
+  message('connectionMessage', 'Conectando a ' + (profile.server || profile.name) + '...', 'info');
+  try {
+    const data = await fetchJson(apiUrl(profile));
+    if (!data || !data.user_info || Number(data.user_info.auth) !== 1) {
+      throw new Error('Credenciales incorrectas en el servidor seleccionado.');
+    }
+    activeProfile = profile;
+    editingId = null;
+    saveLastServer(profile);
+    await openCatalog();
+    if (typeof window.setActiveNav === 'function') window.setActiveNav('movies');
+  } catch (error) {
+    let detail = error.message;
+    if (error.name === 'AbortError') detail = 'Tiempo de espera agotado.';
+    if (error instanceof TypeError) detail = 'No se pudo acceder al servidor. Posible error de CORS o conexión.';
+    message('connectionMessage', detail, 'error');
+  }
+}
+
+async function connectSavedProfile(profile) {
+  await connectProfile(profile);
+}
+
+const refreshBtn = $('refreshServersButton');
+if (refreshBtn) refreshBtn.addEventListener('click', loadProfiles);
+
+async function openCatalog() {
+  $('connectionScreen').style.display = 'none';
+  $('catalogScreen').style.display = 'block';
+  $('movieSearch').value = '';
+  $('movieGrid').replaceChildren();
+  $('categoryList').replaceChildren();
+  await loadMovieCategories();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+const openMoviesBtn = $('openMoviesButton');
+if (openMoviesBtn) {
+  openMoviesBtn.addEventListener('click', () => {
+    if ($('liveScreen')) $('liveScreen').style.display = 'none';
+    if ($('seriesScreen')) $('seriesScreen').style.display = 'none';
+    if ($('favoritesScreen')) $('favoritesScreen').style.display = 'none';
+    if ($('connectionScreen')) $('connectionScreen').style.display = 'none';
+    $('catalogScreen').style.display = 'block';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+}
+
+$('backButton').addEventListener('click',() => {
+  $('catalogScreen').style.display = 'none';
+  $('connectionScreen').style.display = 'block';
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+
+// [Módulo Películas extraído a assets/js/movies.js]
+
+// [loadProfiles() se ejecuta al final, después de cargar js/movies.js]
+
+
+// [Módulos extraídos a js/live.js, js/favorites.js y js/series.js]
+</script>
+<script src="js/favorites.js"></script>
+<script src="js/live.js"></script>
+<script src="js/series.js"></script>
+
+
+
+<script>
+(function(){
+  const FOCUSABLE_SEL = [
+    'button:not([disabled])',
+    '[tabindex]:not([tabindex="-1"])',
+    'input:not([disabled])',
+    'select:not([disabled])',
+    '.category-chip',
+    '.movie-card',
+    '.live-channel-card'
+  ].join(', ');
+
+  function isVisible(el){
+    if(!el) return false;
+    const st = getComputedStyle(el);
+    if(st.display === 'none' || st.visibility === 'hidden' || parseFloat(st.opacity) === 0) return false;
+    let p = el.parentElement;
+    while(p){
+      const ps = getComputedStyle(p);
+      if(ps.display === 'none' || ps.visibility === 'hidden') return false;
+      p = p.parentElement;
+    }
+    const r = el.getBoundingClientRect();
+    return r.width > 1 && r.height > 1;
+  }
+
+  function ensureFocusable(){
+    document.querySelectorAll('.movie-card, .live-channel-card, .category-chip').forEach(el => {
+      if(!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
+    });
+  }
+
+  function getActiveOverlay(){
+    const overlay = document.getElementById('supabaseActivationOverlay');
+    if(overlay && !overlay.classList.contains('is-unlocked')) return overlay;
+    const players = ['seriesPlayer', 'livePlayerScreen', 'moviePlayerScreen'];
+    for(const id of players){
+      const el = document.getElementById(id);
+      if(el && el.classList.contains('active')) return el;
+    }
+    const detail = document.getElementById('movieDetail');
+    if(detail && getComputedStyle(detail).display !== 'none') return detail;
+    return null;
+  }
+
+  function getFocusableItems(){
+    ensureFocusable();
+    const overlay = getActiveOverlay();
+    const root = overlay || document;
+    return Array.from(root.querySelectorAll(FOCUSABLE_SEL)).filter(el => {
+      if(!overlay && el.closest('#supabaseActivationOverlay')) return false;
+      return isVisible(el);
+    });
+  }
+
+  function getDirection(e){
+    const k = e.keyCode || e.which;
+    if(e.key === 'ArrowLeft'  || e.key === 'Left'  || k === 37 || k === 21) return 'left';
+    if(e.key === 'ArrowUp'    || e.key === 'Up'    || k === 38 || k === 19) return 'up';
+    if(e.key === 'ArrowRight' || e.key === 'Right' || k === 39 || k === 22) return 'right';
+    if(e.key === 'ArrowDown'  || e.key === 'Down'  || k === 40 || k === 20) return 'down';
+    return null;
+  }
+
+  function isOkEnter(e){
+    const k = e.keyCode || e.which;
+    return e.key === 'Enter' || e.key === 'NumpadEnter' || e.key === 'Select' ||
+           k === 13 || k === 23 || k === 66;
+  }
+
+  function getTopSafe(){
+    let top = 0;
+    const header = document.querySelector('header');
+    const nav = document.getElementById('globalFixedNav');
+    if(header && isVisible(header)) top = Math.max(top, header.getBoundingClientRect().bottom);
+    if(nav && isVisible(nav)) top = Math.max(top, nav.getBoundingClientRect().bottom);
+    document.querySelectorAll('.section-sticky-header').forEach(hdr => {
+      if(isVisible(hdr)) top = Math.max(top, hdr.getBoundingClientRect().bottom);
+    });
+    return top;
+  }
+
+  function keepInView(el){
+    if(getActiveOverlay()) return;
+    const r = el.getBoundingClientRect();
+    if(el.closest('#globalFixedNav') || el.closest('.category-list, .series-season-row')){
+      el.scrollIntoView({block:'nearest', inline:'center', behavior:'auto'});
+      return;
+    }
+    const topSafe = getTopSafe() + 14;
+    const bottomSafe = window.innerHeight - 18;
+    if(r.top < topSafe){
+      window.scrollBy({top: r.top - topSafe, left: 0, behavior: 'auto'});
+    } else if(r.bottom > bottomSafe){
+      window.scrollBy({top: r.bottom - bottomSafe, left: 0, behavior: 'auto'});
+    }
+  }
+
+  function findNextInRow(rowItems, active, dir){
+    const idx = rowItems.indexOf(active);
+    if(idx === -1) return null;
+    if(dir === 'right') return rowItems[Math.min(rowItems.length - 1, idx + 1)] || null;
+    if(dir === 'left')  return rowItems[Math.max(0, idx - 1)] || null;
+    return null;
+  }
+
+  document.addEventListener('keydown', function(e){
+    const active = document.activeElement;
+
+    // 1. OK / Enter / DPAD_CENTER
+    if(isOkEnter(e)){
+      if(!active || active === document.body){
+        const items = getFocusableItems();
+        if(items.length){
+          e.preventDefault();
+          items[0].focus({preventScroll:true});
+          keepInView(items[0]);
+        }
+        return;
+      }
+      if(active.id === 'movieSearch'){
+        e.preventDefault();
+        e.stopPropagation();
+        if(typeof window.openMovieKeyboard === 'function'){
+          window.openMovieKeyboard();
+        }
+        return;
+      }
+      if(active.tagName === 'INPUT' || active.tagName === 'TEXTAREA'){
+        // En buscadores, Enter quita foco y baja a resultados si existen
+        e.preventDefault();
+        active.blur();
+        const items = getFocusableItems().filter(el => el !== active && !el.closest('#globalFixedNav'));
+        const firstCard = items.find(el => el.matches('.movie-card, .live-channel-card, .category-chip')) || items[0];
+        if(firstCard){
+          firstCard.focus({preventScroll:true});
+          keepInView(firstCard);
+        }
+        return;
+      }
+      if(active.matches('button, [role="tab"], .movie-card, .live-channel-card, .category-chip')){
+        e.preventDefault();
+        e.stopPropagation();
+        active.click();
+        return;
+      }
+    }
+
+    // 2. Flechas: Arriba, Abajo, Izquierda, Derecha
+    const dir = getDirection(e);
+    if(!dir) return;
+
+    const isTextInput = active && (
+      active.tagName === 'INPUT' ||
+      active.tagName === 'TEXTAREA' ||
+      active.isContentEditable
+    );
+    if(isTextInput && (dir === 'left' || dir === 'right')) return;
+
+    const items = getFocusableItems();
+    if(!items.length) return;
+
+    // Barra superior de navegación (#globalFixedNav)
+    const navButtons = Array.from(document.querySelectorAll('#globalFixedNav .nav-btn')).filter(isVisible);
+    if(active && navButtons.includes(active)){
+      if(dir === 'left' || dir === 'right'){
+        const next = findNextInRow(navButtons, active, dir);
+        if(next){
+          e.preventDefault();
+          e.stopPropagation();
+          next.focus({preventScroll:true});
+          keepInView(next);
+        }
+        return;
+      }
+      if(dir === 'down'){
+        const catScreen = document.getElementById('catalogScreen');
+        const movieSearch = document.getElementById('movieSearch');
+        if(catScreen && isVisible(catScreen) && movieSearch && isVisible(movieSearch)){
+          e.preventDefault();
+          e.stopPropagation();
+          movieSearch.focus({preventScroll:true});
+          keepInView(movieSearch);
+          return;
+        }
+        const contentItems = items.filter(el => !el.closest('#globalFixedNav'));
+        if(contentItems.length){
+          e.preventDefault();
+          e.stopPropagation();
+          const curRect = active.getBoundingClientRect();
+          const cx = curRect.left + curRect.width / 2;
+          let best = contentItems[0], bestScore = Infinity;
+          for(const el of contentItems){
+            const r = el.getBoundingClientRect();
+            if(r.bottom <= curRect.top) continue;
+            const score = Math.abs((r.left + r.width / 2) - cx) + Math.max(0, r.top - curRect.bottom) * 0.4;
+            if(score < bestScore){ bestScore = score; best = el; }
+          }
+          best.focus({preventScroll:true});
+          keepInView(best);
+        }
+        return;
+      }
+      if(dir === 'up'){
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
+    }
+
+    // Listas horizontales de categorías / temporadas
+    const hContainer = active && active.closest && active.closest('.category-list, .series-season-row');
+    if(hContainer && (dir === 'left' || dir === 'right')){
+      const rowItems = Array.from(hContainer.querySelectorAll(FOCUSABLE_SEL)).filter(isVisible);
+      const next = findNextInRow(rowItems, active, dir);
+      if(next){
+        e.preventDefault();
+        e.stopPropagation();
+        next.focus({preventScroll:true});
+        keepInView(next);
+        return;
+      }
+    }
+
+    // Navegación espacial general (grillas, tarjetas, formularios, overlays)
+    const cur = (active && items.includes(active)) ? active.getBoundingClientRect() : null;
+    if(!cur){
+      e.preventDefault();
+      e.stopPropagation();
+      const first = items.find(el => !el.closest('#globalFixedNav')) || items[0];
+      first.focus({preventScroll:true});
+      keepInView(first);
+      return;
+    }
+
+    const cx = cur.left + cur.width / 2;
+    const cy = cur.top + cur.height / 2;
+    let best = null, bestScore = Infinity;
+
+    for(const el of items){
+      if(el === active) continue;
+      const r = el.getBoundingClientRect();
+      const x = r.left + r.width / 2;
+      const y = r.top + r.height / 2;
+      const dx = x - cx;
+      const dy = y - cy;
+
+      let valid = false, primary = 0, secondary = 0;
+      if(dir === 'right' && dx > 4){ valid = true; primary = dx; secondary = Math.abs(dy); }
+      if(dir === 'left'  && dx < -4){ valid = true; primary = -dx; secondary = Math.abs(dy); }
+      if(dir === 'down'  && dy > 4){ valid = true; primary = dy; secondary = Math.abs(dx); }
+      if(dir === 'up'    && dy < -4){ valid = true; primary = -dy; secondary = Math.abs(dx); }
+      if(!valid) continue;
+
+      const alignedPenalty = (dir === 'left' || dir === 'right')
+        ? (Math.abs(r.top - cur.top) < Math.max(cur.height, r.height) * 0.65 ? 0 : 140)
+        : (Math.abs(r.left - cur.left) < Math.max(cur.width, r.width) * 0.65 ? 0 : 140);
+
+      const score = primary + secondary * 2.5 + alignedPenalty;
+      if(score < bestScore){ bestScore = score; best = el; }
+    }
+
+    if(best){
+      e.preventDefault();
+      e.stopPropagation();
+      best.focus({preventScroll:true});
+      keepInView(best);
+    } else if(dir === 'up' && navButtons.length){
+      e.preventDefault();
+      e.stopPropagation();
+      const activeNav = navButtons.find(b => b.classList.contains('is-active')) || navButtons[0];
+      activeNav.focus({preventScroll:true});
+      keepInView(activeNav);
+    }
+  }, true);
+})();
+</script>
+
+
+
+<div id="supabaseActivationOverlay" role="dialog" aria-modal="true" aria-labelledby="supaTitle">
+  <div class="supa-box">
+    <div class="supa-icon" aria-hidden="true">⌘</div>
+    <h2 id="supaTitle">ACTIVAR APLICACIÓN</h2>
+    <p>Este es el código único de este dispositivo. Envíalo al administrador para que active este equipo.</p>
+    <div class="supa-code-box" id="supaDeviceCode">CARGANDO...</div>
+    <div id="supaStatus"></div>
+    <button id="supaActivateBtn" type="button">COMPROBAR ACTIVACIÓN</button>
+  </div>
+</div>
+
+
+<script>
+// =========================================================================
+// CONFIGURACIÓN DE SUPABASE (MISMA LÓGICA QUE user_activation_service.dart)
+// =========================================================================
+window.SUPABASE_ACTIVATION_CONFIG = {
+  url: 'https://kzdwbhbxwlcojlwlhdfh.supabase.co',
+  anonKey: 'sb_publishable_OVW_-smq1e2useon5121AQ_qPYlI1SG',
+  rpcName: 'validar_codigo_usuario',               // <-- Igual que en user_activation_service.dart
+  serversTable: 'configuracion_iptv',              // <-- Tabla de servidores IPTV
+  table: 'activaciones',                           // <-- Respaldo si no usas RPC
+  codeColumn: 'codigo',
+  activeColumn: 'activo',
+  codeKey: 'optimus_device_code_v1',
+  activatedKey: 'optimus_device_activated_v1'
+};
+
+(function () {
+  const cfg = window.SUPABASE_ACTIVATION_CONFIG;
+  const overlay = document.getElementById('supabaseActivationOverlay');
+  const codeEl = document.getElementById('supaDeviceCode');
+  const btn = document.getElementById('supaActivateBtn');
+  const statusEl = document.getElementById('supaStatus');
+
+  function getOrCreateDeviceCode() {
+    let code = localStorage.getItem(cfg.codeKey);
+    if (!code) {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let part = '';
+      for (let i = 0; i < 6; i++) {
+        part += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      code = 'TV-' + part;
+      localStorage.setItem(cfg.codeKey, code);
+    }
+    return code.trim().toUpperCase();
+  }
+
+  function setStatus(msg, isOk) {
+    if (!statusEl) return;
+    statusEl.textContent = msg || '';
+    statusEl.style.color = isOk ? '#7ef9a9' : '#ff6b6b';
+  }
+
+  function unlockApp() {
+    if (overlay) overlay.classList.add('is-unlocked');
+    if (!activeProfile && typeof tryAutoConnectLastServer === 'function') {
+      tryAutoConnectLastServer();
+    }
+  }
+
+  function lockApp() {
+    if (overlay) overlay.classList.remove('is-unlocked');
+  }
+
+  function isConfigReady() {
+    return cfg.url && !cfg.url.includes('TU-PROYECTO') &&
+           cfg.anonKey && !cfg.anonKey.includes('TU_SUPABASE_ANON_KEY');
+  }
+
+  function headers() {
+    return {
+      'Content-Type': 'application/json',
+      'apikey': cfg.anonKey,
+      'Authorization': 'Bearer ' + cfg.anonKey
+    };
+  }
+
+  async function checkViaRpc(base, deviceCode) {
+    if (!cfg.rpcName) return { supported: false, active: false };
+    const rpcUrl = `${base}/rest/v1/rpc/${encodeURIComponent(cfg.rpcName)}`;
+    const res = await fetch(rpcUrl, {
+      method: 'POST',
+      headers: headers(),
+      body: JSON.stringify({ p_codigo: deviceCode })
+    });
+    if (res.status === 404) {
+      return { supported: false, active: false };
+    }
+    if (!res.ok) {
+      throw new Error('Error consultando Supabase RPC (HTTP ' + res.status + ').');
+    }
+    const data = await res.json().catch(() => null);
+    if (data === true) return { supported: true, active: true };
+    if (Array.isArray(data) && data.length > 0) {
+      const row = data[0];
+      return {
+        supported: true,
+        active: Boolean(row === true || row.active === true || row.activo === true || row.valid === true || row.ok === true)
+      };
+    }
+    if (data && typeof data === 'object') {
+      return {
+        supported: true,
+        active: Boolean(data.active === true || data.activo === true || data.valid === true || data.ok === true)
+      };
+    }
+    return { supported: true, active: false };
+  }
+
+  async function checkViaTable(base, deviceCode) {
+    const col = cfg.codeColumn || 'codigo';
+    const query = `${base}/rest/v1/${encodeURIComponent(cfg.table)}?${encodeURIComponent(col)}=eq.${encodeURIComponent(deviceCode)}&select=*`;
+    const res = await fetch(query, { method: 'GET', headers: headers() });
+    if (!res.ok) {
+      throw new Error('Error consultando Supabase (HTTP ' + res.status + ').');
+    }
+    const rows = await res.json();
+    if (!Array.isArray(rows) || rows.length === 0) return false;
+    const row = rows[0];
+    return Boolean(
+      row[cfg.activeColumn] === true ||
+      row.activo === true ||
+      row.active === true ||
+      row.activated === true ||
+      row.estado === 'ACTIVO' ||
+      row.status === 'active'
+    );
+  }
+
+  async function checkActivationInSupabase(deviceCode) {
+    const base = cfg.url.replace(/\/+$/, '');
+    const rpcResult = await checkViaRpc(base, deviceCode);
+    if (rpcResult.supported) {
+      return rpcResult.active;
+    }
+    return await checkViaTable(base, deviceCode);
+  }
+
+  const deviceCode = getOrCreateDeviceCode();
+  if (codeEl) codeEl.textContent = deviceCode;
+
+  async function handleCheckActivation() {
+    if (!isConfigReady()) {
+      setStatus('Configura url y anonKey de Supabase en index.html.', false);
+      return;
+    }
+    btn.disabled = true;
+    setStatus('Comprobando activación...', true);
+    try {
+      const ok = await checkActivationInSupabase(deviceCode);
+      if (!ok) {
+        setStatus('Este dispositivo aún no está activado.', false);
+        return;
+      }
+      localStorage.setItem(cfg.activatedKey, '1');
+      setStatus('Dispositivo activado.', true);
+      setTimeout(unlockApp, 300);
+    } catch (err) {
+      setStatus(err.message || 'No se pudo comprobar la activación.', false);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  const prevBack = window.handleAndroidBack;
+  window.handleAndroidBack = function () {
+    if (overlay && !overlay.classList.contains('is-unlocked')) {
+      return true;
+    }
+    return typeof prevBack === 'function' ? prevBack() : false;
+  };
+
+  if (btn) btn.addEventListener('click', handleCheckActivation);
+
+  if (localStorage.getItem(cfg.activatedKey) === '1') {
+    unlockApp();
+    if (isConfigReady()) {
+      checkActivationInSupabase(deviceCode).then(function (ok) {
+        if (!ok) {
+          localStorage.removeItem(cfg.activatedKey);
+          lockApp();
+          setStatus('Este dispositivo aún no está activado.', false);
+        }
+      }).catch(function () {});
+    }
+  } else {
+    lockApp();
+    setTimeout(function () { if (btn) btn.focus(); }, 120);
+  }
+})();
+</script>
+
+
+<script>
+(function(){
+  const NAV_MAP = {
+    servers: 'navServersButton',
+    movies: 'navMoviesButton',
+    live: 'navLiveButton',
+    series: 'navSeriesButton',
+    favorites: 'navFavoritesButton'
+  };
+  const ALL_SCREENS = ['connectionScreen','catalogScreen','liveScreen','seriesScreen','favoritesScreen'];
+  let navBusy = false;
+
+  function syncFocusedClass(){
+    Object.values(NAV_MAP).forEach(id => {
+      const b = $(id);
+      if(!b) return;
+      b.classList.toggle('is-focused', document.activeElement === b);
+    });
+  }
+
+  function setActiveNav(key){
+    Object.entries(NAV_MAP).forEach(([k, id]) => {
+      const b = $(id);
+      if(!b) return;
+      const active = (k === key);
+      b.setAttribute('aria-selected', active ? 'true' : 'false');
+      b.classList.toggle('secondary', !active);
+      b.classList.toggle('is-active', active);
+    });
+  }
+  window.setActiveNav = setActiveNav;
+
+  function showOnlySection(sectionId, navKey){
+    ALL_SCREENS.forEach(id => {
+      const el = $(id);
+      if(!el) return;
+      el.style.setProperty('display', id === sectionId ? 'block' : 'none', 'important');
+    });
+    setActiveNav(navKey);
+    window.scrollTo({top: 0, behavior: 'instant'});
+  }
+
+  async function activateNavKey(key){
+    if(navBusy) return;
+    navBusy = true;
+    try {
+      if(key === 'servers'){
+        showOnlySection('connectionScreen', 'servers');
+        if(typeof loadProfiles === 'function') await loadProfiles();
+        return;
+      }
+
+      if(!activeProfile && (key === 'movies' || key === 'live' || key === 'series')){
+        showOnlySection('connectionScreen', 'servers');
+        const msgMap = {
+          movies: 'Selecciona primero un servidor para ver Películas.',
+          live: 'Selecciona primero un servidor para ver TV en vivo.',
+          series: 'Selecciona primero un servidor para ver Series.'
+        };
+        if(typeof message === 'function') message('connectionMessage', msgMap[key], 'info');
+        return;
+      }
+
+      if(key === 'movies'){
+        showOnlySection('catalogScreen', 'movies');
+        if(!allMovies.length && typeof loadMovieCategories === 'function'){
+          await loadMovieCategories();
+        }
+        return;
+      }
+
+      if(key === 'live'){
+        showOnlySection('liveScreen', 'live');
+        if(typeof openLiveTV === 'function') openLiveTV();
+        return;
+      }
+
+      if(key === 'series'){
+        showOnlySection('seriesScreen', 'series');
+        if(typeof window.openSeries === 'function') window.openSeries();
+        return;
+      }
+
+      if(key === 'favorites'){
+        showOnlySection('favoritesScreen', 'favorites');
+        currentFavoritesFilter = 'all';
+        document.querySelectorAll('[data-fav-filter]').forEach(b =>
+          b.classList.toggle('active', b.dataset.favFilter === 'all')
+        );
+        if(typeof renderFavorites === 'function') renderFavorites();
+      }
+    } finally {
+      navBusy = false;
+      syncFocusedClass();
+    }
+  }
+
+  Object.entries(NAV_MAP).forEach(([key, id]) => {
+    const btn = $(id);
+    if(!btn) return;
+    btn.addEventListener('pointerdown', () => {
+      btn.classList.add('is-pressing');
+      setActiveNav(key);
+    }, {passive:true});
+    const clearPress = () => btn.classList.remove('is-pressing');
+    btn.addEventListener('pointerup', clearPress, {passive:true});
+    btn.addEventListener('pointercancel', clearPress, {passive:true});
+    btn.addEventListener('click', e => {
+      e.preventDefault();
+      clearPress();
+      activateNavKey(key);
+    });
+  });
+
+  const navButtons = Object.values(NAV_MAP).map(id => $(id)).filter(Boolean);
+  navButtons.forEach((btn, idx) => {
+    btn.addEventListener('focus', syncFocusedClass);
+    btn.addEventListener('blur', syncFocusedClass);
+    btn.addEventListener('keydown', e => {
+      if(e.key === 'ArrowRight'){
+        e.preventDefault();
+        e.stopPropagation();
+        navButtons[(idx + 1) % navButtons.length].focus();
+      } else if(e.key === 'ArrowLeft'){
+        e.preventDefault();
+        e.stopPropagation();
+        navButtons[(idx - 1 + navButtons.length) % navButtons.length].focus();
+      } else if(e.key === 'Enter' || e.key === ' '){
+        e.preventDefault();
+        btn.click();
+      }
+    });
+  });
+
+  const syncHooks = [
+    ['backButton', 'servers'],
+    ['openMoviesButton', 'movies'],
+    ['openLiveButton', 'live'],
+    ['liveBackButton', 'movies'],
+    ['openSeriesButton', 'series'],
+    ['seriesBackButton', 'movies'],
+    ['openFavoritesButton', 'favorites'],
+    ['favoritesBackButton', 'movies']
+  ];
+  syncHooks.forEach(([id, key]) => {
+    const el = $(id);
+    if(el) el.addEventListener('click', () => setActiveNav(key));
+  });
+
+  setActiveNav('servers');
+  syncFocusedClass();
+})();
+</script>
+
+
+<script>
+(function(){
+  function syncStickySectionLayout(){
+    const nav = document.getElementById('globalFixedNav');
+    const navBottom = nav ? Math.round(nav.getBoundingClientRect().bottom) : 96;
+    const sections = [
+      ['catalogScreen', 'catalogStickyHeader'],
+      ['liveScreen', 'liveStickyHeader'],
+      ['seriesScreen', 'seriesStickyHeader']
+    ];
+    sections.forEach(([secId, hdrId]) => {
+      const sec = document.getElementById(secId);
+      const hdr = document.getElementById(hdrId);
+      if(!sec || !hdr) return;
+      const visible = getComputedStyle(sec).display !== 'none';
+      if(!visible){
+        hdr.style.display = 'none';
+        return;
+      }
+      hdr.style.display = 'block';
+      hdr.style.top = (navBottom + 2) + 'px';
+      const h = Math.round(hdr.getBoundingClientRect().height || 124);
+      sec.style.paddingTop = (h + 10) + 'px';
+    });
+  }
+  window.addEventListener('resize', syncStickySectionLayout, {passive:true});
+  document.addEventListener('DOMContentLoaded', () => setTimeout(syncStickySectionLayout, 80));
+  const obs = new MutationObserver(() => setTimeout(syncStickySectionLayout, 40));
+  obs.observe(document.body, {attributes:true, subtree:true, attributeFilter:['style','class']});
+  setInterval(syncStickySectionLayout, 600);
+})();
+</script>
+
+
+<div id="perciaVirtualKeyboard" role="dialog" aria-label="Teclado de búsqueda">
+  <div id="perciaVkHeader">
+    <span>Buscar película</span>
+    <div id="perciaVkPreview"></div>
+  </div>
+  <div id="perciaVkKeys"></div>
+</div>
+<script src="js/movies.js"></script>
+<script>if (typeof loadProfiles === "function") loadProfiles();</script>
+</body>
+</html>
