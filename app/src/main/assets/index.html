@@ -1008,6 +1008,119 @@ section[id$="Screen"] {
   transform: translateZ(0);
 }
 
+/* =========================================================================
+   RESPONSIVE UNIVERSAL: Celular, Tablet, PC y Android TV (Chromecast 4K)
+   ========================================================================= */
+
+/* 1. Que las imágenes y videos nunca se salgan de la pantalla */
+img, video {
+  max-width: 100%;
+}
+
+/* 2. Menú superior adaptable (scroll horizontal suave en pantallas angostas) */
+#globalFixedNav {
+  gap: clamp(4px, 0.8vw, 8px) !important;
+  padding: 6px clamp(8px, 1.5vw, 16px) !important;
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch;
+}
+#globalFixedNav .nav-btn {
+  flex: 1 0 auto !important;
+  padding: clamp(7px, 1vw, 10px) clamp(8px, 1.4vw, 14px) !important;
+  font-size: clamp(10px, 1.2vw, 13px) !important;
+}
+
+/* 3. Barras de categorías y filtros adaptables */
+.section-sticky-header,
+#favoritesFilters {
+  left: clamp(6px, 1.5vw, 16px) !important;
+  right: clamp(6px, 1.5vw, 16px) !important;
+  padding: 5px 8px !important;
+}
+.category-chip {
+  padding: clamp(6px, 1vw, 9px) clamp(10px, 1.5vw, 14px) !important;
+  font-size: clamp(10px, 1.2vw, 12px) !important;
+}
+.container {
+  padding-left: clamp(6px, 1.5vw, 16px) !important;
+  padding-right: clamp(6px, 1.5vw, 16px) !important;
+}
+
+/* 4. Grillas automáticas para cualquier ancho de pantalla */
+/* Celular vertical (< 480px) */
+@media (max-width: 479px) {
+  #catalogScreen .movie-grid,
+  #seriesScreen .movie-grid,
+  #favoritesScreen .movie-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+  #liveScreen .movie-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+}
+
+/* Celular grande / Tablet vertical (480px - 767px) */
+@media (min-width: 480px) and (max-width: 767px) {
+  #catalogScreen .movie-grid,
+  #seriesScreen .movie-grid,
+  #favoritesScreen .movie-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 9px !important;
+  }
+  #liveScreen .movie-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 9px !important;
+  }
+}
+
+/* Tablet horizontal / Laptop pequeña (768px - 1199px) */
+@media (min-width: 768px) and (max-width: 1199px) {
+  #catalogScreen .movie-grid,
+  #seriesScreen .movie-grid,
+  #favoritesScreen .movie-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+  #liveScreen .movie-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+}
+
+/* PC y TV / Chromecast 4K (>= 1200px) */
+@media (min-width: 1200px) {
+  #catalogScreen .movie-grid,
+  #seriesScreen .movie-grid,
+  #favoritesScreen .movie-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+  #liveScreen .movie-grid {
+    grid-template-columns: repeat(9, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+  #globalFixedNav .nav-btn {
+    flex: 1 1 0 !important;
+  }
+}
+
+/* 5. Detalle de películas y activación en pantallas chicas */
+@media (max-width: 600px) {
+  .detail-box {
+    max-width: 96vw !important;
+    padding: 12px !important;
+  }
+  .supa-box {
+    padding: 22px 16px !important;
+  }
+  .supa-code-box {
+    font-size: 20px !important;
+    letter-spacing: 2px !important;
+  }
+}
+
 </style>
   <link rel="stylesheet" href="css/movies.css">
   <link rel="stylesheet" href="css/live.css">
