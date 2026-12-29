@@ -502,7 +502,7 @@ button:disabled {
 #seriesPlayer { display:none; position:fixed; inset:0; z-index:10010; background:#000; color:white; }
 #seriesPlayer.active { display:flex; align-items:center; justify-content:center; }
 #seriesPlayer video { width:100%; height:100%; object-fit:contain; background:#000; }
-#seriesPlayerClose { position:absolute; z-index:5; top:calc(env(safe-area-inset-top) + 12px); left:12px; border-radius:50%; width:52px; height:52px; background:#1A3025d; color:white; border:1px solid #777; font-size:30px; opacity:1; transition:opacity .2s ease; }
+#seriesPlayerClose { position:absolute; z-index:5; top:calc(env(safe-area-inset-top) + 12px); left:12px; border-radius:50%; width:52px; height:52px; background:rgba(20,37,29,0.92); color:white; border:2px solid #27A36A; font-size:30px; opacity:1; transition:opacity .2s ease; }
 #seriesPlayerTitle { position:absolute; z-index:5; top:calc(env(safe-area-inset-top) + 20px); left:76px; right:12px; color:#fff; font-size:clamp(16px,3vw,28px); font-weight:bold; text-shadow:0 1px 4px #000; opacity:1; transition:opacity .2s ease; pointer-events:none; }
 #seriesPlayer.series-ui-hidden #seriesPlayerClose,
 #seriesPlayer.series-ui-hidden #seriesPlayerTitle { opacity:0; pointer-events:none; }
@@ -1059,6 +1059,55 @@ img, video {
   .supa-code-box {
     font-size: 20px !important;
     letter-spacing: 2px !important;
+  }
+}
+
+/* =========================================================================
+   FIX MÓVIL: Botón Volver visible en Detalle de Serie y en Reproductor
+   ========================================================================= */
+#seriesDetail {
+  position: relative;
+  z-index: 20;
+  padding-top: 12px;
+}
+
+#seriesDetailBack {
+  position: sticky;
+  top: 108px;
+  z-index: 50;
+  display: block !important;
+  width: 100%;
+  min-height: 44px;
+  font-size: 13px !important;
+  background: #27A36A !important;
+  color: #07150E !important;
+  border: 2px solid #9ef0c4 !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+  margin-bottom: 10px;
+}
+
+#seriesPlayerClose {
+  position: fixed !important;
+  top: calc(env(safe-area-inset-top) + 14px) !important;
+  left: 14px !important;
+  z-index: 10020 !important;
+  width: 48px !important;
+  height: 48px !important;
+  background: rgba(20, 37, 29, 0.92) !important;
+  color: #ffffff !important;
+  border: 2px solid #27A36A !important;
+  font-size: 26px !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+}
+
+@media (max-width: 767px) {
+  #seriesDetailBack {
+    top: 96px;
   }
 }
 </style>
