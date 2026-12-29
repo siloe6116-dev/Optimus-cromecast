@@ -1008,6 +1008,13 @@ section[id$="Screen"] {
   transform: translateZ(0);
 }
 
+/* Usar solo el teclado nativo del sistema */
+#perciaVirtualKeyboard {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
 /* =========================================================================
    RESPONSIVE UNIVERSAL: Celular, Tablet, PC y Android TV (Chromecast 4K)
    ========================================================================= */
@@ -1727,14 +1734,6 @@ $('backButton').addEventListener('click',() => {
         }
         return;
       }
-      if(active.id === 'movieSearch'){
-        e.preventDefault();
-        e.stopPropagation();
-        if(typeof window.openMovieKeyboard === 'function'){
-          window.openMovieKeyboard();
-        }
-        return;
-      }
       if(active.tagName === 'INPUT' || active.tagName === 'TEXTAREA'){
         e.preventDefault();
         active.blur();
@@ -2277,14 +2276,6 @@ window.SUPABASE_ACTIVATION_CONFIG = {
 })();
 </script>
 
-
-<div id="perciaVirtualKeyboard" role="dialog" aria-label="Teclado de búsqueda">
-  <div id="perciaVkHeader">
-    <span>Buscar película</span>
-    <div id="perciaVkPreview"></div>
-  </div>
-  <div id="perciaVkKeys"></div>
-</div>
 <script src="js/movies.js"></script>
 <script src="js/search.js"></script>
 <script src="js/parental.js"></script>
