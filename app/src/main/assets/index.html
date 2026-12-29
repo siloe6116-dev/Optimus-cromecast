@@ -1063,27 +1063,12 @@ img, video {
 }
 
 /* =========================================================================
-   FIX MÓVIL: Botón Volver visible en Detalle de Serie y en Reproductor
+   FIX PC / TV / MÓVIL: Botón Volver visible en Detalle de Serie y Reproductor
    ========================================================================= */
 #seriesDetail {
   position: relative;
   z-index: 20;
-  padding-top: 12px;
-}
-
-#seriesDetailBack {
-  position: sticky;
-  top: 108px;
-  z-index: 50;
-  display: block !important;
-  width: 100%;
-  min-height: 44px;
-  font-size: 13px !important;
-  background: #27A36A !important;
-  color: #07150E !important;
-  border: 2px solid #9ef0c4 !important;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
-  margin-bottom: 10px;
+  padding-top: 12px !important;
 }
 
 #seriesPlayerClose {
@@ -1103,12 +1088,6 @@ img, video {
   opacity: 1 !important;
   visibility: visible !important;
   pointer-events: auto !important;
-}
-
-@media (max-width: 767px) {
-  #seriesDetailBack {
-    top: 96px;
-  }
 }
 </style>
   <link rel="stylesheet" href="css/movies.css">
@@ -3047,6 +3026,86 @@ window.SUPABASE_ACTIVATION_CONFIG = {
     bindSeriesCardCapture();
     bindSeriesVideoProgress();
   });
+})();
+</script>
+
+<script>
+/* =========================================================================
+   FORZAR BOTÓN "← VOLVER A SERIES" VISIBLE EN DETALLE DE SERIE
+   ========================================================================= */
+(function () {
+  function ensureVisibleSeriesBackBtn() {
+    const detail = document.getElementById('seriesDetail');
+    if (!detail) return;
+
+    const isOpen = getComputedStyle(detail).display !== 'none';
+    let btn = document.getElementById('seriesDetailBack');
+
+    if (!btn) {
+      btn = document.createElement('button');
+      btn.id = 'seriesDetailBack';
+      btn.type = 'button';
+      btn.textContent = '← VOLVER A SERIES';
+      detail.prepend(btn);
+    }
+
+    if (btn.parentElement !== detail) {
+      detail.prepend(btn);
+    }
+
+    if (!btn.dataset.forceBackBound) {
+      btn.dataset.forceBackBound = '1';
+      btn.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+
+        detail.style.setProperty('display', 'none', 'important');
+
+        const grid = document.getElementById('seriesGrid');
+        const loadMore = document.getElementById('seriesLoadMoreButton');
+        if (grid) grid.style.setProperty('display', 'grid', 'important');
+
+        const activeCw = document.querySelector('#seriesCategoryList [data-series-cw-chip="1"].active');
+        if (activeCw) {
+          activeCw.click();
+        } else if (loadMore && loadMore.dataset.hadItems === '1') {
+          loadMore.style.display = 'block';
+        }
+
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      });
+    }
+
+    btn.className = 'secondary';
+    btn.style.setProperty('display', isOpen ? 'inline-flex' : 'none', 'important');
+    btn.style.setProperty('visibility', isOpen ? 'visible' : 'hidden', 'important');
+    btn.style.setProperty('opacity', isOpen ? '1' : '0', 'important');
+    btn.style.setProperty('position', 'relative', 'important');
+    btn.style.setProperty('z-index', '50', 'important');
+    btn.style.setProperty('align-items', 'center', 'important');
+    btn.style.setProperty('gap', '6px', 'important');
+    btn.style.setProperty('padding', '10px 16px', 'important');
+    btn.style.setProperty('margin', '0 0 12px 0', 'important');
+    btn.style.setProperty('background', '#27A36A', 'important');
+    btn.style.setProperty('color', '#07150E', 'important');
+    btn.style.setProperty('border', '2px solid #9ef0c4', 'important');
+    btn.style.setProperty('border-radius', '8px', 'important');
+    btn.style.setProperty('font-size', '13px', 'important');
+    btn.style.setProperty('font-weight', '800', 'important');
+    btn.style.setProperty('cursor', 'pointer', 'important');
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    ensureVisibleSeriesBackBtn();
+
+    const detail = document.getElementById('seriesDetail');
+    if (detail) {
+      const obs = new MutationObserver(ensureVisibleSeriesBackBtn);
+      obs.observe(detail, { attributes: true, attributeFilter: ['style', 'class'] });
+    }
+  });
+
+  setInterval(ensureVisibleSeriesBackBtn, 400);
 })();
 </script>
 </body>
