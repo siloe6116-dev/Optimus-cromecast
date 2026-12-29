@@ -604,6 +604,7 @@ html, body {
 }
 #catalogScreen,
 #favoritesScreen,
+#globalSearchScreen,
 #liveScreen,
 #seriesScreen {
   max-width: none !important;
@@ -808,7 +809,8 @@ section[id$="Screen"] {
 #categoryList,
 #liveCategoryList,
 #seriesCategoryList,
-#favoritesFilters {
+#favoritesFilters,
+#globalSearchFilters {
   position: sticky;
   top: 100px;
   z-index: 95;
@@ -852,13 +854,13 @@ section[id$="Screen"] {
 /* Fix definitivo: bloque de sección fijo bajo #globalFixedNav sin perderse al hacer scroll */
 .section-sticky-header {
   position: fixed !important;
-  top: 96px !important;
+  top: 46px !important;
   left: 16px !important;
   right: 16px !important;
   z-index: 96 !important;
   background: rgba(11, 20, 17, 0.98) !important;
   backdrop-filter: blur(8px);
-  padding: 6px 10px 8px !important;
+  padding: 4px 8px !important;
   margin: 0 !important;
   border: 1px solid var(--line);
   border-radius: 10px;
@@ -873,7 +875,7 @@ section[style*="display:none"] .section-sticky-header {
 #catalogScreen,
 #liveScreen,
 #seriesScreen {
-  padding-top: 132px;
+  padding-top: 66px;
 }
 #catalogScreen .message,
 #liveScreen .message,
@@ -890,7 +892,7 @@ section[style*="display:none"] .section-sticky-header {
 }
 .movie-grid {
   content-visibility: visible !important;
-  scroll-margin-top: 245px !important;
+  scroll-margin-top: 120px !important;
 }
 
 
@@ -940,6 +942,72 @@ section[style*="display:none"] .section-sticky-header {
   box-shadow: 0 0 0 3px #FFD600 !important;
 }
 
+/* Ocultar las barras de búsqueda individuales (se usa solo Búsqueda Global) */
+#movieSearch,
+#liveSearch,
+#seriesSearch {
+  display: none !important;
+}
+
+/* Recuperar espacio: ocultar barra de título OPTIMUS IPTV y encabezados de sección */
+header {
+  display: none !important;
+}
+
+#globalFixedNav {
+  top: 0 !important;
+}
+
+.container {
+  padding-top: 48px !important;
+}
+
+section[id$="Screen"] {
+  scroll-margin-top: 48px !important;
+}
+
+#catalogStickyHeader .catalog-header,
+#liveStickyHeader .catalog-header,
+#seriesStickyHeader .catalog-header {
+  display: none !important;
+}
+
+.section-sticky-header {
+  top: 46px !important;
+  padding: 4px 8px !important;
+}
+
+.section-sticky-header .category-list {
+  padding: 2px 0 !important;
+  margin: 0 !important;
+}
+
+/* FAVORITOS: mismo diseño compacto y fijo que Películas, Series y TV en vivo */
+#favoritesScreen .catalog-header,
+#favoritesBackButton {
+  display: none !important;
+}
+
+#favoritesScreen {
+  padding-top: 66px !important;
+}
+
+#favoritesFilters {
+  position: fixed !important;
+  top: 46px !important;
+  left: 16px !important;
+  right: 16px !important;
+  z-index: 96 !important;
+  background: rgba(11, 20, 17, 0.98) !important;
+  backdrop-filter: blur(8px);
+  padding: 6px 8px !important;
+  margin: 0 !important;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  transform: translateZ(0);
+}
+
 </style>
   <link rel="stylesheet" href="css/movies.css">
   <link rel="stylesheet" href="css/live.css">
@@ -962,6 +1030,7 @@ section[style*="display:none"] .section-sticky-header {
   <button class="secondary nav-btn" id="navLiveButton" type="button" role="tab" tabindex="0" aria-selected="false">📺 TV EN VIVO</button>
   <button class="secondary nav-btn" id="navSeriesButton" type="button" role="tab" tabindex="0" aria-selected="false">🎬 SERIES</button>
   <button class="secondary nav-btn" id="navFavoritesButton" type="button" role="tab" tabindex="0" aria-selected="false">♥ FAVORITOS</button>
+  <button class="secondary nav-btn" id="navSearchButton" type="button" role="tab" tabindex="0" aria-selected="false">🔍 BUSCAR</button>
 </nav>
 
 <main class="container">
@@ -1020,6 +1089,22 @@ section[style*="display:none"] .section-sticky-header {
   </div>
   <div class="movie-grid" id="favoritesGrid"></div>
   <div id="favoritesEmpty" class="empty" style="display:none">Todavía no tienes favoritos. Pulsa ♥ en una película, serie o canal.</div>
+</section>
+
+<section id="globalSearchScreen" style="display:none">
+  <div class="catalog-header">
+    <h2>Búsqueda Global</h2>
+    <span class="catalog-count" id="globalSearchCount">0 resultados</span>
+  </div>
+  <input id="globalSearchInput" placeholder="Buscar película, serie o canal en vivo..." autocomplete="off">
+  <div class="category-list" id="globalSearchFilters">
+    <button class="category-chip active" data-gsearch-filter="all" type="button">Todos</button>
+    <button class="category-chip" data-gsearch-filter="movie" type="button">Películas</button>
+    <button class="category-chip" data-gsearch-filter="series" type="button">Series</button>
+    <button class="category-chip" data-gsearch-filter="live" type="button">TV en vivo</button>
+  </div>
+  <div id="globalSearchMessage" class="message"></div>
+  <div id="globalSearchResults"></div>
 </section>
 
 <section id="liveScreen" style="display:none">
@@ -1150,7 +1235,6 @@ async function tryAutoConnectLastServer() {
   if (!last) return false;
   autoConnectAttempted = true;
 
-  // Match updated credentials from supabaseServers if present
   const matched = supabaseServers.find(s =>
     (last.id && String(s.id) === String(last.id)) ||
     (normalizeServer(s.server) === normalizeServer(last.server) && s.username === last.username)
@@ -1384,6 +1468,7 @@ if (openMoviesBtn) {
     if ($('liveScreen')) $('liveScreen').style.display = 'none';
     if ($('seriesScreen')) $('seriesScreen').style.display = 'none';
     if ($('favoritesScreen')) $('favoritesScreen').style.display = 'none';
+    if ($('globalSearchScreen')) $('globalSearchScreen').style.display = 'none';
     if ($('connectionScreen')) $('connectionScreen').style.display = 'none';
     $('catalogScreen').style.display = 'block';
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1538,7 +1623,6 @@ $('backButton').addEventListener('click',() => {
         return;
       }
       if(active.tagName === 'INPUT' || active.tagName === 'TEXTAREA'){
-        // En buscadores, Enter quita foco y baja a resultados si existen
         e.preventDefault();
         active.blur();
         const items = getFocusableItems().filter(el => el !== active && !el.closest('#globalFixedNav'));
@@ -1708,9 +1792,9 @@ $('backButton').addEventListener('click',() => {
 window.SUPABASE_ACTIVATION_CONFIG = {
   url: 'https://kzdwbhbxwlcojlwlhdfh.supabase.co',
   anonKey: 'sb_publishable_OVW_-smq1e2useon5121AQ_qPYlI1SG',
-  rpcName: 'validar_codigo_usuario',               // <-- Igual que en user_activation_service.dart
-  serversTable: 'configuracion_iptv',              // <-- Tabla de servidores IPTV
-  table: 'activaciones',                           // <-- Respaldo si no usas RPC
+  rpcName: 'validar_codigo_usuario',
+  serversTable: 'configuracion_iptv',
+  table: 'activaciones',
   codeColumn: 'codigo',
   activeColumn: 'activo',
   codeKey: 'optimus_device_code_v1',
@@ -1891,9 +1975,10 @@ window.SUPABASE_ACTIVATION_CONFIG = {
     movies: 'navMoviesButton',
     live: 'navLiveButton',
     series: 'navSeriesButton',
-    favorites: 'navFavoritesButton'
+    favorites: 'navFavoritesButton',
+    search: 'navSearchButton'
   };
-  const ALL_SCREENS = ['connectionScreen','catalogScreen','liveScreen','seriesScreen','favoritesScreen'];
+  const ALL_SCREENS = ['connectionScreen','catalogScreen','liveScreen','seriesScreen','favoritesScreen','globalSearchScreen'];
   let navBusy = false;
 
   function syncFocusedClass(){
@@ -1936,12 +2021,13 @@ window.SUPABASE_ACTIVATION_CONFIG = {
         return;
       }
 
-      if(!activeProfile && (key === 'movies' || key === 'live' || key === 'series')){
+      if(!activeProfile && (key === 'movies' || key === 'live' || key === 'series' || key === 'search')){
         showOnlySection('connectionScreen', 'servers');
         const msgMap = {
           movies: 'Selecciona primero un servidor para ver Películas.',
           live: 'Selecciona primero un servidor para ver TV en vivo.',
-          series: 'Selecciona primero un servidor para ver Series.'
+          series: 'Selecciona primero un servidor para ver Series.',
+          search: 'Selecciona primero un servidor para buscar.'
         };
         if(typeof message === 'function') message('connectionMessage', msgMap[key], 'info');
         return;
@@ -1974,6 +2060,12 @@ window.SUPABASE_ACTIVATION_CONFIG = {
           b.classList.toggle('active', b.dataset.favFilter === 'all')
         );
         if(typeof renderFavorites === 'function') renderFavorites();
+        return;
+      }
+
+      if(key === 'search'){
+        showOnlySection('globalSearchScreen', 'search');
+        if(typeof window.openGlobalSearch === 'function') window.openGlobalSearch();
       }
     } finally {
       navBusy = false;
@@ -2043,7 +2135,7 @@ window.SUPABASE_ACTIVATION_CONFIG = {
 (function(){
   function syncStickySectionLayout(){
     const nav = document.getElementById('globalFixedNav');
-    const navBottom = nav ? Math.round(nav.getBoundingClientRect().bottom) : 96;
+    const navBottom = nav ? Math.round(nav.getBoundingClientRect().bottom) : 48;
     const sections = [
       ['catalogScreen', 'catalogStickyHeader'],
       ['liveScreen', 'liveStickyHeader'],
@@ -2060,7 +2152,7 @@ window.SUPABASE_ACTIVATION_CONFIG = {
       }
       hdr.style.display = 'block';
       hdr.style.top = (navBottom + 2) + 'px';
-      const h = Math.round(hdr.getBoundingClientRect().height || 124);
+      const h = Math.round(hdr.getBoundingClientRect().height || 56);
       sec.style.paddingTop = (h + 10) + 'px';
     });
   }
@@ -2081,6 +2173,8 @@ window.SUPABASE_ACTIVATION_CONFIG = {
   <div id="perciaVkKeys"></div>
 </div>
 <script src="js/movies.js"></script>
+<script src="js/search.js"></script>
+<script src="js/parental.js"></script>
 <script>if (typeof loadProfiles === "function") loadProfiles();</script>
 </body>
 </html>
