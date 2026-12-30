@@ -297,6 +297,7 @@ $('movieDetail').addEventListener('click',event => {
   }
 });
 
+
 function buildMovieUrl(movie) {
   if (movie.direct_source) return movie.direct_source;
   if (movie.stream_url) return movie.stream_url;
@@ -308,55 +309,6 @@ function buildMovieUrl(movie) {
     encodeURIComponent(activeProfile.username) + '/' +
     encodeURIComponent(activeProfile.password) + '/' +
     encodeURIComponent(movie.stream_id) + '.' + extension;
-}
-
-function getVideoErrorMessage(video) {
-  const err = video && video.error;
-  if (!err) return 'No se pudo reproducir el video en este dispositivo.';
-  const map = {
-    1: 'Carga cancelada (código 1).',
-    2: 'Error de red o conexión con el servidor (código 2).',
-    3: 'Códec no compatible con el celular (código 3).',
-    4: 'Formato o URL no soportado por el navegador/WebView (código 4).'
-  };
-  return map[err.code] || `Error de reproducción (código ${err.code}).`;
-}
-
-function buildExternalPlayerUrl(url) {
-  const clean = String(url || '').replace(/^https?:\/\//i, '');
-  return `intent://${clean}#Intent;scheme=http;package=org.videolan.vlc;type=video/*;end`;
-}
-
-function ensureExternalPlayerLink() {
-  const msgEl = $('moviePlayerMessage');
-  if (!msgEl) return null;
-  let link = document.getElementById('openExternalPlayerLink');
-  if (link) return link;
-
-  link = document.createElement('a');
-  link.id = 'openExternalPlayerLink';
-  link.target = '_blank';
-  link.rel = 'noopener noreferrer';
-  link.textContent = 'Abrir en VLC / reproductor externo';
-  link.style.cssText = 'display:inline-block;margin-top:8px;padding:6px 10px;border-radius:6px;background:#27A36A;color:#07150E;font-weight:bold;text-decoration:none;';
-  msgEl.appendChild(document.createElement('br'));
-  msgEl.appendChild(link);
-  return link;
-}
-
-function bindMovieVideoErrors() {
-  const video = $('movieVideo');
-  if (!video || video.dataset.errBound) return;
-  video.dataset.errBound = '1';
-
-  video.addEventListener('error', () => {
-    const baseMsg = getVideoErrorMessage(video);
-    showPlayerMessage(`${baseMsg} Si en PC funciona, prueba abrirla en reproductor externo.`);
-    const link = ensureExternalPlayerLink();
-    if (link && currentMovieUrl) {
-      link.href = buildExternalPlayerUrl(currentMovieUrl);
-    }
-  });
 }
 
 function showPlayerMessage(text) {
@@ -396,7 +348,6 @@ function hideMovieControls() {
 async function openMoviePlayer(movie) {
   const screen = $('moviePlayerScreen');
   const video = $('movieVideo');
-  bindMovieVideoErrors();
   $('moviePlayerTitle').textContent = movie.name || 'PERCIA IPTV';
   showMovieControls();
   $('movieDetail').style.display = 'none';
@@ -413,6 +364,8 @@ async function openMoviePlayer(movie) {
 
   screen.classList.add('active');
 
+  // Solicitar pantalla completa desde el toque del usuario.
+  // En Android Chrome esto activa el modo de pantalla completa del navegador.
   let fullscreenPromise = null;
   if (screen.requestFullscreen) {
     try { fullscreenPromise = screen.requestFullscreen({navigationUI:'hide'}); }
@@ -425,23 +378,20 @@ async function openMoviePlayer(movie) {
     movieHls.loadSource(currentMovieUrl);
     movieHls.attachMedia(video);
     movieHls.on(Hls.Events.ERROR, (_, data) => {
-      if (data.fatal) {
-        showPlayerMessage('No se pudo reproducir. Comprueba el acceso al servidor y el formato del vídeo.');
-        const link = ensureExternalPlayerLink();
-        if (link) link.href = buildExternalPlayerUrl(currentMovieUrl);
-      }
+      if (data.fatal) showPlayerMessage('No se pudo reproducir. Comprueba el acceso al servidor y el formato del vídeo.');
     });
   } else {
     video.src = currentMovieUrl;
   }
 
   if (fullscreenPromise && typeof fullscreenPromise.catch === 'function') {
-    fullscreenPromise.catch(() => {});
+    fullscreenPromise.catch(() => {
+      // El reproductor permanece en pantalla completa visual aunque el navegador
+      // no permita el modo fullscreen nativo.
+    });
   }
   video.play().catch(() => {
     showPlayerMessage('Pulsa ▶ en los controles para iniciar la película. Si no reproduce, el formato puede no ser compatible con el navegador.');
-    const link = ensureExternalPlayerLink();
-    if (link) link.href = buildExternalPlayerUrl(currentMovieUrl);
   });
 }
 async function closeMoviePlayer() {
@@ -460,6 +410,8 @@ $('prepareMovieButton').addEventListener('click',() => {
   if (selectedMovie) openMoviePlayer(selectedMovie);
 });
 $('closeMoviePlayer').addEventListener('click',closeMoviePlayer);
+// Al tocar el reproductor reaparecen el título y el botón de cerrar.
+// Se vuelven a ocultar tras cinco segundos sin interacción.
 $('moviePlayerScreen').addEventListener('pointerdown', event => {
   if (event.target.closest('#closeMoviePlayer')) return;
   showMovieControls();
@@ -468,6 +420,7 @@ $('moviePlayerScreen').addEventListener('mousemove', showMovieControls);
 $('moviePlayerScreen').addEventListener('keydown', showMovieControls);
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && $('moviePlayerScreen').classList.contains('active')) {
+    // Si Escape sale del fullscreen, cerrar también el reproductor.
     closeMoviePlayer();
   }
 });
@@ -555,6 +508,7 @@ document.addEventListener('keydown', event => {
     rowEls.push(rowEl);
   });
 
+  // Helpers locales de navegación D-pad exclusiva para Películas
   function isMovieDir(e) {
     const k = e.keyCode || e.which;
     if (e.key === 'ArrowLeft'  || e.key === 'Left'  || k === 37 || k === 21) return 'left';
@@ -610,7 +564,9 @@ document.addEventListener('keydown', event => {
     return Math.max(1, cols);
   }
 
+  // Navegación D-pad estricta para #catalogScreen (window capture = prioridad total sobre index.html)
   window.addEventListener('keydown', (e) => {
+    // 0. Si el teclado virtual está abierto, ATRAPAR toda la navegación dentro del teclado
     if (vk.classList.contains('open')) {
       const dirVk = isMovieDir(e);
       const okVk = isMovieOk(e);
@@ -660,6 +616,7 @@ document.addEventListener('keydown', event => {
           ? (rIdx - 1 + rowEls.length) % rowEls.length
           : (rIdx + 1) % rowEls.length;
         const targetKeys = Array.from(rowEls[targetRowIdx].querySelectorAll('.percia-vk-key'));
+        // Seleccionar la tecla más cercana horizontalmente
         const curRect = current.getBoundingClientRect();
         const curCenterX = curRect.left + curRect.width / 2;
         let best = targetKeys[0];
@@ -688,6 +645,7 @@ document.addEventListener('keydown', event => {
     const active = document.activeElement;
     const dir = isMovieDir(e);
 
+    // OK / Enter en #movieSearch abre el teclado virtual
     if (isMovieOk(e) && active === searchInput) {
       e.preventDefault();
       e.stopPropagation();
@@ -701,6 +659,7 @@ document.addEventListener('keydown', event => {
       document.querySelector('#categoryList .category-chip.active') ||
       document.querySelector('#categoryList .category-chip');
 
+    // 1. Desde la barra superior (#globalFixedNav) -> Abajo a búsqueda (#movieSearch)
     if (active && active.closest('#globalFixedNav') && dir === 'down') {
       e.preventDefault();
       e.stopPropagation();
@@ -709,6 +668,7 @@ document.addEventListener('keydown', event => {
       return;
     }
 
+    // 2. Desde búsqueda (#movieSearch) -> Arriba a Películas (nav), Abajo a categorías
     if (active === searchInput) {
       if (dir === 'up') {
         e.preventDefault();
@@ -729,6 +689,7 @@ document.addEventListener('keydown', event => {
       }
     }
 
+    // 3. Desde categorías (#categoryList) -> Izq/Der entre chips, Arriba a búsqueda, Abajo a la 1ª película
     const cats = Array.from(document.querySelectorAll('#categoryList .category-chip'));
     const catIdx = cats.indexOf(active);
     if (catIdx !== -1) {
@@ -765,6 +726,7 @@ document.addEventListener('keydown', event => {
       }
     }
 
+    // 4. Desde películas (#movieGrid .movie-card)
     const cards = getMovieCards();
     const cardIdx = cards.indexOf(active);
     if (cardIdx !== -1) {
@@ -802,6 +764,7 @@ document.addEventListener('keydown', event => {
         if (cardIdx - cols >= 0) {
           focusMovieEl(cards[cardIdx - cols], false);
         } else {
+          // Al llegar a la fila superior de películas, subir siempre a la categoría activa (o la 1ª)
           const targetCat = getTargetCategory();
           if (targetCat) {
             focusMovieEl(targetCat, true);
@@ -812,10 +775,3 @@ document.addEventListener('keydown', event => {
     }
   }, true);
 })();
-```
-
-Para subirlo desde VS Code ejecuta:
-```bash
-git add app/src/main/assets/js/movies.js
-git commit -m "Diagnostico de error y fallback externo en peliculas"
-git push

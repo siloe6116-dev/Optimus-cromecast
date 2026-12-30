@@ -1,0 +1,44 @@
+4413156
+
+
+ajustes que hacer 
+
+botones de reproduccion ,,,
+
+
+
+
+git add app/src/main/assets/index.html
+git commit -m "Agrega categoria Continuar viendo en Peliculas"
+git push
+
+
+git add app/src/main/assets/movies.js
+git commit -m "Integra Continuar viendo en Peliculas y Series y quita chip Todas"
+git push
+
+
+git add app/src/main/assets/index.html
+git commit -m "Fix guardado de episodios en Continuar viendo de Series"
+git push
+
+
+
+git add app/src/main/assets/index.html
+git commit -m "Series: conserva series_id en Continuar viendo"
+git push
+
+
+git add app/src/main/assets/index.html
+git commit -m "Series: intercepta series_id real para Continuar viendo"
+git push
+
+
+git add app/src/main/assets/index.html
+git commit -m "Series: auto-selecciona temporada y episodio exacto en Continuar viendo"
+git push
+
+
+git add app/src/main/assets/index.html
+git commit -m "Series: modal Reproducir / Quitar en Continuar viendo"
+git push
