@@ -1089,6 +1089,13 @@ img, video {
   visibility: visible !important;
   pointer-events: auto !important;
 }
+
+#seriesDetailBack {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
 </style>
   <link rel="stylesheet" href="css/movies.css">
   <link rel="stylesheet" href="css/live.css">
@@ -2633,25 +2640,35 @@ window.SUPABASE_ACTIVATION_CONFIG = {
               const idx = Math.max(0, info.episode - 1);
               const matchByText = epRows.find(row => {
                 const txt = (row.textContent || '');
-                const re = new RegExp(`(?:E|Episodio\\s*|\\b)0?${info.episode}\\b`, 'i');
+                const re = new RegExp(`(?:E|Episodio\s*|\b)0?${info.episode}\b`, 'i');
                 return re.test(txt);
               });
               const targetRow = matchByText || epRows[idx];
               if (targetRow) {
                 targetRow.scrollIntoView({ block: 'center' });
+                targetRow.style.outline = '3px solid #FFD600';
+                targetRow.style.borderRadius = '8px';
                 const playBtn = targetRow.querySelector('button') || targetRow;
-                playBtn.focus();
-                playBtn.click();
+                // Esperar a que termine de cargar la temporada antes de disparar el episodio
+                setTimeout(() => {
+                  const player = document.getElementById('seriesPlayer');
+                  const video = document.getElementById('seriesVideo');
+                  const alreadyPlaying = player && player.classList.contains('active') && video && video.src;
+                  if (!alreadyPlaying) {
+                    playBtn.focus();
+                    playBtn.click();
+                  }
+                }, 450);
               }
-            } else if (epAttempts > 25) {
+            } else if (epAttempts > 30) {
               clearInterval(epTimer);
             }
-          }, 150);
+          }, 180);
           return;
         }
       }
-      if (attempts > 30) clearInterval(seasonTimer);
-    }, 150);
+      if (attempts > 35) clearInterval(seasonTimer);
+    }, 180);
   }
 
   function ensureSeriesCwModal() {
@@ -2724,7 +2741,7 @@ window.SUPABASE_ACTIVATION_CONFIG = {
       window._lastOpenedSeries = s;
       if (typeof window.openSeriesDetails === 'function') {
         window.openSeriesDetails(s);
-        autoSelectSeasonAndEpisode(entry.episodeTitle);
+        setTimeout(() => autoSelectSeasonAndEpisode(entry.episodeTitle), 250);
       }
     });
 
@@ -3029,84 +3046,94 @@ window.SUPABASE_ACTIVATION_CONFIG = {
 })();
 </script>
 
+
+
 <script>
-/* =========================================================================
-   FORZAR BOTÓN "← VOLVER A SERIES" VISIBLE EN DETALLE DE SERIE
-   ========================================================================= */
 (function () {
-  function ensureVisibleSeriesBackBtn() {
+  function isFavoriteHeart(el) {
+    if (!el) return false;
+    const txt = (el.textContent || '').trim();
+    const aria = (el.getAttribute('aria-label') || '').toLowerCase();
+    const cls = (el.className || '').toLowerCase();
+    return txt === '♡' || txt === '♥' || aria.includes('favorit') || cls.includes('fav');
+  }
+
+  function placeBackNextToHeart() {
     const detail = document.getElementById('seriesDetail');
-    if (!detail) return;
+    if (!detail || getComputedStyle(detail).display === 'none') return;
 
-    const isOpen = getComputedStyle(detail).display !== 'none';
-    let btn = document.getElementById('seriesDetailBack');
+    const content = document.getElementById('seriesDetailContent') || detail;
+    const candidates = Array.from(content.querySelectorAll('button, [role="button"]'));
+    const heartBtn = candidates.find(el => el.id !== 'seriesHeartBackBtn' && isFavoriteHeart(el));
+    if (!heartBtn) return;
 
-    if (!btn) {
-      btn = document.createElement('button');
-      btn.id = 'seriesDetailBack';
-      btn.type = 'button';
-      btn.textContent = '← VOLVER A SERIES';
-      detail.prepend(btn);
+    // Si ya está colocado justo al lado, no tocar el DOM
+    const existing = document.getElementById('seriesHeartBackBtn');
+    if (existing && existing.previousElementSibling === heartBtn) return;
+
+    let row = heartBtn.parentElement;
+    if (!row || !row.dataset.heartBackRow) {
+      const wrap = document.createElement('div');
+      wrap.dataset.heartBackRow = '1';
+      wrap.style.cssText = 'display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap;';
+      heartBtn.parentNode.insertBefore(wrap, heartBtn);
+      wrap.appendChild(heartBtn);
+      row = wrap;
     }
 
-    if (btn.parentElement !== detail) {
-      detail.prepend(btn);
-    }
+    heartBtn.style.setProperty('margin', '0', 'important');
+    heartBtn.style.setProperty('flex', '1 1 auto', 'important');
 
-    if (!btn.dataset.forceBackBound) {
-      btn.dataset.forceBackBound = '1';
-      btn.addEventListener('click', function (e) {
+    let backBtn = existing;
+    if (!backBtn) {
+      backBtn = document.createElement('button');
+      backBtn.id = 'seriesHeartBackBtn';
+      backBtn.type = 'button';
+      backBtn.textContent = '←';
+      backBtn.setAttribute('aria-label', 'Volver a series');
+      backBtn.style.cssText = [
+        'display:inline-flex',
+        'align-items:center',
+        'justify-content:center',
+        'width:44px',
+        'height:38px',
+        'padding:0',
+        'margin:0',
+        'flex:0 0 44px',
+        'background:#27A36A',
+        'color:#07150E',
+        'border:2px solid #9ef0c4',
+        'border-radius:8px',
+        'font-size:20px',
+        'font-weight:900',
+        'cursor:pointer'
+      ].join(';') + ';';
+
+      backBtn.addEventListener('click', function (e) {
         e.preventDefault();
         e.stopPropagation();
-
-        detail.style.setProperty('display', 'none', 'important');
-
-        const grid = document.getElementById('seriesGrid');
-        const loadMore = document.getElementById('seriesLoadMoreButton');
-        if (grid) grid.style.setProperty('display', 'grid', 'important');
-
-        const activeCw = document.querySelector('#seriesCategoryList [data-series-cw-chip="1"].active');
-        if (activeCw) {
-          activeCw.click();
-        } else if (loadMore && loadMore.dataset.hadItems === '1') {
-          loadMore.style.display = 'block';
+        const legacyBack = document.getElementById('seriesDetailBack');
+        if (legacyBack && legacyBack !== backBtn) {
+          legacyBack.click();
+          return;
         }
-
+        detail.style.setProperty('display', 'none', 'important');
+        const grid = document.getElementById('seriesGrid');
+        if (grid) grid.style.setProperty('display', 'grid', 'important');
         window.scrollTo({ top: 0, behavior: 'instant' });
       });
     }
 
-    btn.className = 'secondary';
-    btn.style.setProperty('display', isOpen ? 'inline-flex' : 'none', 'important');
-    btn.style.setProperty('visibility', isOpen ? 'visible' : 'hidden', 'important');
-    btn.style.setProperty('opacity', isOpen ? '1' : '0', 'important');
-    btn.style.setProperty('position', 'relative', 'important');
-    btn.style.setProperty('z-index', '50', 'important');
-    btn.style.setProperty('align-items', 'center', 'important');
-    btn.style.setProperty('gap', '6px', 'important');
-    btn.style.setProperty('padding', '10px 16px', 'important');
-    btn.style.setProperty('margin', '0 0 12px 0', 'important');
-    btn.style.setProperty('background', '#27A36A', 'important');
-    btn.style.setProperty('color', '#07150E', 'important');
-    btn.style.setProperty('border', '2px solid #9ef0c4', 'important');
-    btn.style.setProperty('border-radius', '8px', 'important');
-    btn.style.setProperty('font-size', '13px', 'important');
-    btn.style.setProperty('font-weight', '800', 'important');
-    btn.style.setProperty('cursor', 'pointer', 'important');
+    heartBtn.insertAdjacentElement('afterend', backBtn);
   }
 
-  document.addEventListener('DOMContentLoaded', function () {
-    ensureVisibleSeriesBackBtn();
-
-    const detail = document.getElementById('seriesDetail');
-    if (detail) {
-      const obs = new MutationObserver(ensureVisibleSeriesBackBtn);
-      obs.observe(detail, { attributes: true, attributeFilter: ['style', 'class'] });
-    }
-  });
-
-  setInterval(ensureVisibleSeriesBackBtn, 400);
+  // Solo se ejecuta cuando el usuario hace clic (cero bucles infinitos)
+  document.addEventListener('click', function () {
+    setTimeout(placeBackNextToHeart, 200);
+    setTimeout(placeBackNextToHeart, 600);
+  }, true);
 })();
 </script>
+
 </body>
 </html>
