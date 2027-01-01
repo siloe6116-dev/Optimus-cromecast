@@ -311,6 +311,18 @@ function buildMovieUrl(movie) {
     encodeURIComponent(movie.stream_id) + '.' + extension;
 }
 
+function getMediaErrorText(video) {
+  const err = video && video.error;
+  if (!err) return '';
+  switch (err.code) {
+    case 1: return 'Reproducción cancelada.';
+    case 2: return 'Error de red al cargar el video (revisa conexión/servidor).';
+    case 3: return 'Error al decodificar el video en este Chromecast.';
+    case 4: return 'Formato o códec no compatible con este Chromecast.';
+    default: return 'No se pudo reproducir el video.';
+  }
+}
+
 function showPlayerMessage(text) {
   $('moviePlayerMessage').textContent = text;
   $('moviePlayerMessage').classList.add('show');
@@ -327,6 +339,7 @@ function stopMoviePlayback() {
   const video = $('movieVideo');
   video.pause();
   video.removeAttribute('src');
+  video.removeAttribute('poster');
   video.load();
   currentMovieUrl = '';
 }
@@ -354,6 +367,9 @@ async function openMoviePlayer(movie) {
   clearPlayerMessage();
   stopMoviePlayback();
 
+  // Evitar que el WebView muestre el ícono gris de imagen rota sobre el video
+  video.removeAttribute('poster');
+
   try {
     currentMovieUrl = buildMovieUrl(movie);
   } catch (error) {
@@ -364,24 +380,33 @@ async function openMoviePlayer(movie) {
 
   screen.classList.add('active');
 
-  // Solicitar pantalla completa desde el toque del usuario.
-  // En Android Chrome esto activa el modo de pantalla completa del navegador.
   let fullscreenPromise = null;
   if (screen.requestFullscreen) {
-    try { fullscreenPromise = screen.requestFullscreen({navigationUI:'hide'}); }
+    try { fullscreenPromise = screen.requestFullscreen({ navigationUI: 'hide' }); }
     catch (_) { fullscreenPromise = null; }
   }
 
+  const onPlaying = () => clearPlayerMessage();
+  const onVideoError = () => {
+    const msg = getMediaErrorText(video);
+    if (msg) showPlayerMessage(msg);
+  };
+  video.addEventListener('playing', onPlaying, { once: true });
+  video.addEventListener('error', onVideoError, { once: true });
+
   const isHls = /\.m3u8($|\?)/i.test(currentMovieUrl);
   if (isHls && window.Hls && Hls.isSupported()) {
-    movieHls = new Hls({enableWorker:true});
+    movieHls = new Hls({ enableWorker: true });
     movieHls.loadSource(currentMovieUrl);
     movieHls.attachMedia(video);
     movieHls.on(Hls.Events.ERROR, (_, data) => {
-      if (data.fatal) showPlayerMessage('No se pudo reproducir. Comprueba el acceso al servidor y el formato del vídeo.');
+      if (data.fatal) {
+        showPlayerMessage('No se pudo cargar el stream HLS en este Chromecast.');
+      }
     });
   } else {
     video.src = currentMovieUrl;
+    video.load();
   }
 
   if (fullscreenPromise && typeof fullscreenPromise.catch === 'function') {
@@ -390,10 +415,17 @@ async function openMoviePlayer(movie) {
       // no permita el modo fullscreen nativo.
     });
   }
-  video.play().catch(() => {
-    showPlayerMessage('Pulsa ▶ en los controles para iniciar la película. Si no reproduce, el formato puede no ser compatible con el navegador.');
-  });
+
+  try {
+    await video.play();
+    clearPlayerMessage();
+  } catch (_) {
+    if (!video.error) {
+      showPlayerMessage('Pulsa ▶ en los controles para iniciar la película.');
+    }
+  }
 }
+
 async function closeMoviePlayer() {
   if (movieControlsTimer) clearTimeout(movieControlsTimer);
   movieControlsTimer = null;
