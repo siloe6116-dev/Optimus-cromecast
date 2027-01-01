@@ -298,17 +298,47 @@ $('movieDetail').addEventListener('click',event => {
 });
 
 
-function buildMovieUrl(movie) {
-  if (movie.direct_source) return movie.direct_source;
-  if (movie.stream_url) return movie.stream_url;
+function buildMovieUrl(movie, forcedExtension = null) {
+  if (movie.direct_source && !forcedExtension) return movie.direct_source;
+  if (movie.stream_url && !forcedExtension) return movie.stream_url;
   if (!activeProfile || !movie.stream_id) {
     throw new Error('No se encontró el identificador de reproducción de esta película.');
   }
-  const extension = String(movie.container_extension || 'mp4').replace(/[^a-z0-9]/gi,'') || 'mp4';
+  const rawExt = forcedExtension || movie.container_extension || 'mp4';
+  const extension = String(rawExt).replace(/[^a-z0-9]/gi,'').toLowerCase() || 'mp4';
   return activeProfile.server.replace(/\/+$/,'') + '/movie/' +
     encodeURIComponent(activeProfile.username) + '/' +
     encodeURIComponent(activeProfile.password) + '/' +
     encodeURIComponent(movie.stream_id) + '.' + extension;
+}
+
+function buildMovieCandidates(movie) {
+  const candidates = [];
+  const seen = new Set();
+  const add = (url, label) => {
+    if (url && !seen.has(url)) {
+      seen.add(url);
+      candidates.push({ url, label });
+    }
+  };
+
+  // 1. URL directa o principal reportada por el servidor
+  try {
+    const primaryExt = String(movie.container_extension || 'mp4').replace(/[^a-z0-9]/gi,'').toLowerCase() || 'mp4';
+    add(buildMovieUrl(movie), primaryExt.toUpperCase());
+  } catch (_) {}
+
+  // 2. Fallbacks automáticos por contenedor/formato para Xtream Codes
+  if (activeProfile && movie.stream_id) {
+    const fallbackExts = ['mp4', 'm3u8', 'mkv', 'ts', 'webm', 'mov', 'avi', 'flv'];
+    for (const ext of fallbackExts) {
+      try {
+        add(buildMovieUrl(movie, ext), ext.toUpperCase());
+      } catch (_) {}
+    }
+  }
+
+  return candidates;
 }
 
 function getMediaErrorText(video) {
@@ -331,16 +361,29 @@ function clearPlayerMessage() {
   $('moviePlayerMessage').textContent = '';
   $('moviePlayerMessage').classList.remove('show');
 }
-function stopMoviePlayback() {
+
+let activeMovieSession = 0;
+let movieCandidates = [];
+let movieCandidateIndex = 0;
+
+function cleanupVideoElement(video) {
   if (movieHls) {
     movieHls.destroy();
     movieHls = null;
   }
-  const video = $('movieVideo');
+  video.onplaying = null;
+  video.onerror = null;
   video.pause();
   video.removeAttribute('src');
   video.removeAttribute('poster');
   video.load();
+}
+
+function stopMoviePlayback() {
+  activeMovieSession++;
+  movieCandidates = [];
+  movieCandidateIndex = 0;
+  cleanupVideoElement($('movieVideo'));
   currentMovieUrl = '';
 }
 let movieControlsTimer = null;
@@ -358,23 +401,91 @@ function hideMovieControls() {
   $('moviePlayerScreen').classList.add('controls-hidden');
 }
 
+function tryMovieCandidate(sessionId, index) {
+  if (sessionId !== activeMovieSession) return;
+
+  const video = $('movieVideo');
+  if (index >= movieCandidates.length) {
+    showPlayerMessage('Formato o códec no compatible con este Chromecast (se probaron todos los formatos disponibles).');
+    return;
+  }
+
+  movieCandidateIndex = index;
+  const candidate = movieCandidates[index];
+  currentMovieUrl = candidate.url;
+
+  cleanupVideoElement(video);
+
+  if (index > 0) {
+    showPlayerMessage('Probando formato ' + candidate.label + '...');
+  } else {
+    clearPlayerMessage();
+  }
+
+  let handledFailure = false;
+  const handleFailure = () => {
+    if (sessionId !== activeMovieSession || handledFailure) return;
+    handledFailure = true;
+    if (index + 1 < movieCandidates.length) {
+      tryMovieCandidate(sessionId, index + 1);
+    } else {
+      const msg = getMediaErrorText(video) || 'Formato o códec no compatible con este Chromecast.';
+      showPlayerMessage(msg + ' (se probaron todos los formatos).');
+    }
+  };
+
+  video.onplaying = () => {
+    if (sessionId !== activeMovieSession) return;
+    clearPlayerMessage();
+  };
+  video.onerror = handleFailure;
+
+  const isHls = /\.m3u8($|\?)/i.test(currentMovieUrl);
+  if (isHls && window.Hls && Hls.isSupported()) {
+    movieHls = new Hls({
+      enableWorker: true,
+      lowLatencyMode: false,
+      backBufferLength: 30
+    });
+    movieHls.loadSource(currentMovieUrl);
+    movieHls.attachMedia(video);
+    movieHls.on(Hls.Events.ERROR, (_, data) => {
+      if (sessionId !== activeMovieSession) return;
+      if (data.fatal) handleFailure();
+    });
+  } else {
+    video.src = currentMovieUrl;
+    video.load();
+  }
+
+  const playPromise = video.play();
+  if (playPromise && typeof playPromise.then === 'function') {
+    playPromise.then(() => {
+      if (sessionId !== activeMovieSession) return;
+      clearPlayerMessage();
+    }).catch(() => {
+      if (sessionId !== activeMovieSession || handledFailure) return;
+      if (video.error) {
+        handleFailure();
+      } else if (index === 0) {
+        showPlayerMessage('Pulsa ▶ en los controles para iniciar la película.');
+      }
+    });
+  }
+}
+
 async function openMoviePlayer(movie) {
   const screen = $('moviePlayerScreen');
-  const video = $('movieVideo');
   $('moviePlayerTitle').textContent = movie.name || 'PERCIA IPTV';
   showMovieControls();
   $('movieDetail').style.display = 'none';
   clearPlayerMessage();
   stopMoviePlayback();
 
-  // Evitar que el WebView muestre el ícono gris de imagen rota sobre el video
-  video.removeAttribute('poster');
-
-  try {
-    currentMovieUrl = buildMovieUrl(movie);
-  } catch (error) {
+  movieCandidates = buildMovieCandidates(movie);
+  if (!movieCandidates.length) {
     screen.classList.add('active');
-    showPlayerMessage(error.message);
+    showPlayerMessage('No se encontró el identificador de reproducción de esta película.');
     return;
   }
 
@@ -386,29 +497,6 @@ async function openMoviePlayer(movie) {
     catch (_) { fullscreenPromise = null; }
   }
 
-  const onPlaying = () => clearPlayerMessage();
-  const onVideoError = () => {
-    const msg = getMediaErrorText(video);
-    if (msg) showPlayerMessage(msg);
-  };
-  video.addEventListener('playing', onPlaying, { once: true });
-  video.addEventListener('error', onVideoError, { once: true });
-
-  const isHls = /\.m3u8($|\?)/i.test(currentMovieUrl);
-  if (isHls && window.Hls && Hls.isSupported()) {
-    movieHls = new Hls({ enableWorker: true });
-    movieHls.loadSource(currentMovieUrl);
-    movieHls.attachMedia(video);
-    movieHls.on(Hls.Events.ERROR, (_, data) => {
-      if (data.fatal) {
-        showPlayerMessage('No se pudo cargar el stream HLS en este Chromecast.');
-      }
-    });
-  } else {
-    video.src = currentMovieUrl;
-    video.load();
-  }
-
   if (fullscreenPromise && typeof fullscreenPromise.catch === 'function') {
     fullscreenPromise.catch(() => {
       // El reproductor permanece en pantalla completa visual aunque el navegador
@@ -416,14 +504,8 @@ async function openMoviePlayer(movie) {
     });
   }
 
-  try {
-    await video.play();
-    clearPlayerMessage();
-  } catch (_) {
-    if (!video.error) {
-      showPlayerMessage('Pulsa ▶ en los controles para iniciar la película.');
-    }
-  }
+  const sessionId = activeMovieSession;
+  tryMovieCandidate(sessionId, 0);
 }
 
 async function closeMoviePlayer() {
