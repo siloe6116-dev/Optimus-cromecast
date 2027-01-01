@@ -1,0 +1,109 @@
+/* =========================================================
+   Módulo aislado: Favoritos (Optimus IPTV)
+   Editar solo este archivo y su CSS para cambios aquí
+   ========================================================= */
+
+/* Ocultar botón "Volver al catálogo" (ya existe la barra superior fija) */
+#favoritesBackButton {
+  display: none !important;
+}
+
+/* Mejor contraste para el contador sobre el fondo */
+#favoritesCount {
+  background: rgba(11, 20, 17, 0.85) !important;
+  color: #D6E5DC !important;
+  padding: 4px 10px !important;
+  border-radius: 8px !important;
+  border: 1px solid #27A36A !important;
+  font-size: 12px !important;
+  font-weight: bold !important;
+}
+
+/* Cuadrícula compacta de pósters (igual a Películas y Series) */
+#favoritesScreen #favoritesGrid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)) !important;
+  gap: 10px !important;
+  padding-top: 8px !important;
+}
+
+@media (max-width: 480px) {
+  #favoritesScreen #favoritesGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+  }
+}
+
+@media (min-width: 960px) {
+  #favoritesScreen #favoritesGrid {
+    grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)) !important;
+    gap: 10px !important;
+  }
+}
+
+#favoritesScreen .favorite-card-wrap {
+  display: flex !important;
+  flex-direction: column !important;
+  min-width: 0 !important;
+}
+
+#favoritesScreen .movie-card {
+  width: 100% !important;
+  border-radius: 7px !important;
+  overflow: hidden !important;
+  text-align: left !important;
+  padding: 0 !important;
+  color: inherit !important;
+  background: #14251D !important;
+}
+
+#favoritesScreen .poster {
+  width: 100% !important;
+  aspect-ratio: 2 / 3 !important;
+  height: auto !important;
+  object-fit: cover !important;
+  display: block !important;
+}
+
+#favoritesScreen .movie-name {
+  padding: 5px 6px !important;
+  font-size: 11px !important;
+  line-height: 1.25 !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+  min-height: 2.5em !important;
+}
+
+#favoritesScreen .favorite-remove-button {
+  position: relative !important;
+  top: auto !important;
+  right: auto !important;
+  width: 100% !important;
+  height: auto !important;
+  margin-top: 5px !important;
+  padding: 6px 8px !important;
+  border-radius: 6px !important;
+  font-size: 11px !important;
+  font-weight: bold !important;
+  background: #302020 !important;
+  color: #f0caca !important;
+  border: 1px solid #8b5555 !important;
+  cursor: pointer !important;
+  pointer-events: auto !important;
+}
+
+/* Foco amarillo D-pad persistente */
+#favoritesScreen .category-chip:focus,
+#favoritesScreen .category-chip:focus-visible,
+#favoritesScreen .movie-card:focus,
+#favoritesScreen .movie-card:focus-visible,
+#favoritesScreen .live-channel-card:focus,
+#favoritesScreen .live-channel-card:focus-visible,
+#favoritesScreen .favorite-remove-button:focus,
+#favoritesScreen .favorite-remove-button:focus-visible {
+  outline: none !important;
+  border-color: #FFD600 !important;
+  box-shadow: 0 0 0 3px #FFD600 !important;
+}
