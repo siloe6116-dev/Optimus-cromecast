@@ -212,8 +212,6 @@ function renderMovies() {
       img.decoding = 'async';
       img.referrerPolicy = 'no-referrer';
 
-      // Los primeros 18 pósters (visibles en pantalla) cargan de inmediato con prioridad alta;
-      // el resto carga solo al acercarse en el scroll para no saturar el servidor
       if (idx < 18 || !obs) {
         img.fetchPriority = idx < 18 ? 'high' : 'low';
         img.src = posterUrl;
@@ -244,7 +242,6 @@ function renderMovies() {
     card.append(title);
     card.addEventListener('click',() => showMovieDetail(movie));
 
-    // Póster limpio sin corazón superpuesto (el botón de favorito vive ahora en el detalle)
     frag.appendChild(card);
   });
 
@@ -274,7 +271,6 @@ function showMovieDetail(movie) {
   $('detailPoster').src = detailPosterUrl;
   $('detailPoster').style.display = detailPosterUrl ? 'block' : 'none';
 
-  // Agregar / actualizar el botón de Favorito dentro del modal junto a Reproducir y Cerrar
   const detailBox = $('movieDetail').querySelector(':scope > div');
   if (detailBox && typeof PerciaFavorites !== 'undefined' && PerciaFavorites.button) {
     const oldFav = detailBox.querySelector('.detail-fav-btn');
@@ -296,7 +292,6 @@ $('movieDetail').addEventListener('click',event => {
     $('movieDetail').style.display = 'none';
   }
 });
-
 
 function buildMovieUrl(movie, forcedExtension = null) {
   if (movie.direct_source && !forcedExtension) return movie.direct_source;
@@ -322,22 +317,18 @@ function buildMovieCandidates(movie) {
     }
   };
 
-  // 1. URL directa o principal reportada por el servidor
   try {
     const primaryExt = String(movie.container_extension || 'mp4').replace(/[^a-z0-9]/gi,'').toLowerCase() || 'mp4';
     add(buildMovieUrl(movie), primaryExt.toUpperCase());
   } catch (_) {}
 
-  // 2. Fallbacks automáticos por contenedor/formato para Xtream Codes
   if (activeProfile && movie.stream_id) {
-    const fallbackExts = ['mp4', 'm3u8', 'mkv', 'ts', 'webm', 'mov', 'avi', 'flv'];
-    for (const ext of fallbackExts) {
+    for (const ext of ['mp4', 'm3u8', 'mkv', 'ts', 'webm', 'mov', 'avi', 'flv']) {
       try {
         add(buildMovieUrl(movie, ext), ext.toUpperCase());
       } catch (_) {}
     }
   }
-
   return candidates;
 }
 
@@ -403,7 +394,6 @@ function hideMovieControls() {
 
 function tryMovieCandidate(sessionId, index) {
   if (sessionId !== activeMovieSession) return;
-
   const video = $('movieVideo');
   if (index >= movieCandidates.length) {
     showPlayerMessage('Formato o códec no compatible con este Chromecast (se probaron todos los formatos disponibles).');
@@ -413,7 +403,6 @@ function tryMovieCandidate(sessionId, index) {
   movieCandidateIndex = index;
   const candidate = movieCandidates[index];
   currentMovieUrl = candidate.url;
-
   cleanupVideoElement(video);
 
   if (index > 0) {
@@ -442,11 +431,7 @@ function tryMovieCandidate(sessionId, index) {
 
   const isHls = /\.m3u8($|\?)/i.test(currentMovieUrl);
   if (isHls && window.Hls && Hls.isSupported()) {
-    movieHls = new Hls({
-      enableWorker: true,
-      lowLatencyMode: false,
-      backBufferLength: 30
-    });
+    movieHls = new Hls({ enableWorker: true, lowLatencyMode: false, backBufferLength: 30 });
     movieHls.loadSource(currentMovieUrl);
     movieHls.attachMedia(video);
     movieHls.on(Hls.Events.ERROR, (_, data) => {
@@ -496,16 +481,11 @@ async function openMoviePlayer(movie) {
     try { fullscreenPromise = screen.requestFullscreen({ navigationUI: 'hide' }); }
     catch (_) { fullscreenPromise = null; }
   }
-
   if (fullscreenPromise && typeof fullscreenPromise.catch === 'function') {
-    fullscreenPromise.catch(() => {
-      // El reproductor permanece en pantalla completa visual aunque el navegador
-      // no permita el modo fullscreen nativo.
-    });
+    fullscreenPromise.catch(() => {});
   }
 
-  const sessionId = activeMovieSession;
-  tryMovieCandidate(sessionId, 0);
+  tryMovieCandidate(activeMovieSession, 0);
 }
 
 async function closeMoviePlayer() {
@@ -524,8 +504,6 @@ $('prepareMovieButton').addEventListener('click',() => {
   if (selectedMovie) openMoviePlayer(selectedMovie);
 });
 $('closeMoviePlayer').addEventListener('click',closeMoviePlayer);
-// Al tocar el reproductor reaparecen el título y el botón de cerrar.
-// Se vuelven a ocultar tras cinco segundos sin interacción.
 $('moviePlayerScreen').addEventListener('pointerdown', event => {
   if (event.target.closest('#closeMoviePlayer')) return;
   showMovieControls();
@@ -534,7 +512,6 @@ $('moviePlayerScreen').addEventListener('mousemove', showMovieControls);
 $('moviePlayerScreen').addEventListener('keydown', showMovieControls);
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && $('moviePlayerScreen').classList.contains('active')) {
-    // Si Escape sale del fullscreen, cerrar también el reproductor.
     closeMoviePlayer();
   }
 });
@@ -622,7 +599,6 @@ document.addEventListener('keydown', event => {
     rowEls.push(rowEl);
   });
 
-  // Helpers locales de navegación D-pad exclusiva para Películas
   function isMovieDir(e) {
     const k = e.keyCode || e.which;
     if (e.key === 'ArrowLeft'  || e.key === 'Left'  || k === 37 || k === 21) return 'left';
@@ -678,9 +654,7 @@ document.addEventListener('keydown', event => {
     return Math.max(1, cols);
   }
 
-  // Navegación D-pad estricta para #catalogScreen (window capture = prioridad total sobre index.html)
   window.addEventListener('keydown', (e) => {
-    // 0. Si el teclado virtual está abierto, ATRAPAR toda la navegación dentro del teclado
     if (vk.classList.contains('open')) {
       const dirVk = isMovieDir(e);
       const okVk = isMovieOk(e);
@@ -730,7 +704,6 @@ document.addEventListener('keydown', event => {
           ? (rIdx - 1 + rowEls.length) % rowEls.length
           : (rIdx + 1) % rowEls.length;
         const targetKeys = Array.from(rowEls[targetRowIdx].querySelectorAll('.percia-vk-key'));
-        // Seleccionar la tecla más cercana horizontalmente
         const curRect = current.getBoundingClientRect();
         const curCenterX = curRect.left + curRect.width / 2;
         let best = targetKeys[0];
@@ -759,7 +732,6 @@ document.addEventListener('keydown', event => {
     const active = document.activeElement;
     const dir = isMovieDir(e);
 
-    // OK / Enter en #movieSearch abre el teclado virtual
     if (isMovieOk(e) && active === searchInput) {
       e.preventDefault();
       e.stopPropagation();
@@ -773,7 +745,6 @@ document.addEventListener('keydown', event => {
       document.querySelector('#categoryList .category-chip.active') ||
       document.querySelector('#categoryList .category-chip');
 
-    // 1. Desde la barra superior (#globalFixedNav) -> Abajo a búsqueda (#movieSearch)
     if (active && active.closest('#globalFixedNav') && dir === 'down') {
       e.preventDefault();
       e.stopPropagation();
@@ -782,7 +753,6 @@ document.addEventListener('keydown', event => {
       return;
     }
 
-    // 2. Desde búsqueda (#movieSearch) -> Arriba a Películas (nav), Abajo a categorías
     if (active === searchInput) {
       if (dir === 'up') {
         e.preventDefault();
@@ -803,7 +773,6 @@ document.addEventListener('keydown', event => {
       }
     }
 
-    // 3. Desde categorías (#categoryList) -> Izq/Der entre chips, Arriba a búsqueda, Abajo a la 1ª película
     const cats = Array.from(document.querySelectorAll('#categoryList .category-chip'));
     const catIdx = cats.indexOf(active);
     if (catIdx !== -1) {
@@ -840,7 +809,6 @@ document.addEventListener('keydown', event => {
       }
     }
 
-    // 4. Desde películas (#movieGrid .movie-card)
     const cards = getMovieCards();
     const cardIdx = cards.indexOf(active);
     if (cardIdx !== -1) {
@@ -878,7 +846,6 @@ document.addEventListener('keydown', event => {
         if (cardIdx - cols >= 0) {
           focusMovieEl(cards[cardIdx - cols], false);
         } else {
-          // Al llegar a la fila superior de películas, subir siempre a la categoría activa (o la 1ª)
           const targetCat = getTargetCategory();
           if (targetCat) {
             focusMovieEl(targetCat, true);
